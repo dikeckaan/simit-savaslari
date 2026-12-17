@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Simit Savaşları</title>
+<meta name="description" content="Boğaz'ın en hırçın martısısın. Dal, bombala, simidini kaptırma.">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Simit Savaşları">
+<meta property="og:description" content="Boğaz'ın en hırçın martısısın. Dal, bombala, simidini kaptırma.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://simit.kaandikec.com/kapak.jpg">
+<link rel="icon" href="/simge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+<canvas id="c" aria-label="Oyun alanı"></canvas>
+<div id="safe" aria-hidden="true"></div>
+<div id="ust" hidden>
+  <button id="b-ses" type="button" aria-label="Sesi kapat">🔊</button>
+  <button id="b-dur" type="button" aria-label="Duraklat" hidden>II</button>
+</div>
+
+<main id="menu" class="perde" hidden>
+  <div class="orta">
+    <h1>Simit<br>Savaşları</h1>
+    <p class="giris">Boğaz'ın en hırçın martısısın. Vapurdan atılan her simit senin, kargalar aksini düşünüyor.</p>
+    <button id="basla" class="ana" type="button">Havalan</button>
+    <p id="nasil" class="ince"></p>
+    <p id="menu-rekor" class="ince guclu"></p>
+    <section class="liste" hidden><h2>En iyi martılar</h2><ol class="tablo"></ol></section>
+  </div>
+</main>
+
+<section id="kart" class="perde koyu" hidden aria-labelledby="kart-baslik">
+  <div class="genis">
+    <h2 id="kart-baslik"></h2>
+    <p class="giris">Bir güç seç.</p>
+    <div id="kartlar"></div>
+  </div>
+</section>
+
+<section id="dur" class="perde koyu" hidden aria-label="Duraklatıldı">
+  <div class="orta">
+    <h2>Çay molası</h2>
+    <button id="devam" class="ana" type="button">Devam et</button>
+    <button id="vazgec" class="yan" type="button">Ana ekrana dön</button>
+  </div>
+</section>
+
+<section id="bitti" class="perde koyu" hidden aria-label="Oyun bitti">
+  <div class="orta">
+    <h2>Denize düştün</h2>
+    <p id="son-skor" class="dev"></p>
+    <p id="son-ozet" class="ince"></p>
+    <p id="rekor" class="ince guclu"></p>
+    <form id="kayit" hidden>
+      <label for="ad">Tabloda görünecek ad</label>
+      <div class="satir"><input id="ad" maxlength="16" autocomplete="nickname" enterkeyhint="done"><button id="kaydet" class="ana kucuk" type="submit">Kaydet</button></div>
+      <p id="kaydet-not" class="hata" role="status"></p>
+    </form>
+    <button id="tekrar" class="ana" type="button">Tekrar uç</button>
+    <div class="satir ortala"><button id="paylas" class="yan" type="button">Paylaş</button><button id="eve" class="yan" type="button">Ana ekran</button></div>
+    <section class="liste" hidden><h2>En iyi martılar</h2><ol class="tablo"></ol></section>
+  </div>
+</section>
+<noscript>Bu oyun JavaScript ile çalışır.</noscript>
+<script src="/oyun.js" defer></script>
+</body>
+</html>
