@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 312" role="img" aria-label="Simit Savaşları">
+ <defs>
+  <linearGradient id="cream" x2="0" y2="1"><stop stop-color="white"/><stop offset=".72" stop-color="#fff9db"/><stop offset="1" stop-color="#ffdf9a"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffed78"/><stop offset=".45" stop-color="#ffcb26"/><stop offset="1" stop-color="#ff9716"/></linearGradient>
+  <path id="s" d="M66 8Q52 -2 32 0Q1 2 1 32Q1 52 25 60Q44 66 39 72Q32 79 10 65L0 88Q13 101 39 99Q72 96 69 64Q68 47 41 38Q24 33 32 26Q40 22 57 32Z"/>
+  <path id="i" d="M1 0H32L31 98H0Z"/>
+  <path id="id" d="M1 3H32L31 98H0ZM3 -23H31V-4H2Z"/>
+  <path id="m" d="M0 98L4 0H37L52 43L67 0H100L104 98H74L73 48L60 86H43L30 48L29 98Z"/>
+  <path id="t" d="M0 0H80L78 27H54L55 98H23L24 27H0Z"/>
+  <path id="a" fill-rule="evenodd" d="M0 98L24 0H66L89 98H57L54 82H34L31 98ZM36 60H51L44 24Z"/>
+  <path id="v" d="M0 0H33L45 65L58 0H90L65 98H24Z"/>
+  <path id="l" d="M1 0H33L32 70H65L62 98H0Z"/>
+  <path id="r" fill-rule="evenodd" d="M0 98V1Q20 -2 44 0Q78 2 78 32Q78 53 61 60L82 98H47L32 67H30V98ZM30 24V46Q48 48 48 34Q48 22 30 24Z"/>
+  <g id="top" transform="translate(121 44) scale(1.35 1.15)">
+    <use xlink:href="#s" transform="rotate(-5 34 50)"/><use xlink:href="#id" x="77"/><use xlink:href="#m" x="117"/><use xlink:href="#id" x="229"/><use xlink:href="#t" transform="translate(269) rotate(4 40 50)"/>
+  </g>
+  <g id="bottom" transform="translate(22 160) scale(.98 1.04)">
+    <use xlink:href="#s" transform="rotate(-5 34 50)"/><use xlink:href="#a" x="70"/><use xlink:href="#v" x="141"/><use xlink:href="#a" x="212"/><use xlink:href="#s" x="303"/>
+    <path d="M327 93H349L345 104Q369 109 355 125Q345 134 317 127L320 116Q340 120 338 114L324 112Z"/>
+    <use xlink:href="#l" x="378"/><use xlink:href="#a" x="445"/><use xlink:href="#r" x="540"/><use xlink:href="#i" transform="translate(626) rotate(4 16 49)"/>
+  </g>
+  <g id="type"><use xlink:href="#top"/><use xlink:href="#bottom"/></g>
+ </defs>
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <g fill="#102447" stroke="#102447" stroke-width="16"><use xlink:href="#type" y="12"/><use xlink:href="#type" y="6"/><use xlink:href="#type"/></g>
+  <use xlink:href="#top" stroke="#102447" stroke-width="6" fill="#eb9154" y="6"/>
+  <use xlink:href="#top" stroke="#102447" stroke-width="5" fill="url(#cream)"/>
+  <use xlink:href="#bottom" stroke="#102447" stroke-width="6" fill="#e7521f" y="7"/>
+  <use xlink:href="#bottom" stroke="#102447" stroke-width="5" fill="url(#gold)"/>
+  <path fill="#ffce32" stroke="#102447" stroke-width="5" d="M98 103L49 62L70 47ZM94 123L44 111L47 93ZM598 93L621 41L642 56ZM606 113L655 90L658 109Z"/>
+  <path fill="#fff9d7" d="M88 18Q91 38 105 39Q90 45 89 62Q84 43 69 41Q84 38 88 18ZM590 0Q592 18 607 22Q591 25 589 40Q587 25 571 22Q586 19 590 0Z"/>
+ </g>
+</svg>

@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Simit Savaşları" android:icon="@drawable/simge"
+        android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:theme="@style/Oyun" android:appCategory="game" android:hardwareAccelerated="true">
+        <activity android:name=".Oyun" android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:enableOnBackInvokedCallback="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

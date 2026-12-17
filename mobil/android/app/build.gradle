@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application' version '9.5.2'
+}
+android {
+    namespace 'com.kaandikec.simitsavaslari'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.kaandikec.simitsavaslari'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    sourceSets.main.assets.srcDirs = ['../../www']
+    signingConfigs {
+        if (System.getenv('SIMIT_KEYSTORE')) {
+            upload {
+                storeFile file(System.getenv('SIMIT_KEYSTORE'))
+                storePassword System.getenv('SIMIT_STORE_PASSWORD')
+                keyAlias System.getenv('SIMIT_ALIAS')
+                keyPassword System.getenv('SIMIT_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            if (signingConfigs.findByName('upload')) signingConfig signingConfigs.upload
+        }
+    }
+}
+
+def hazirla = tasks.register('oyunKaynaklari', Exec) {
+    workingDir '../../'
+    commandLine 'node', 'hazirla.mjs'
+    inputs.files(fileTree('../../../public'), file('../../hazirla.mjs'))
+    outputs.dir('../../www')
+}
+tasks.named('preBuild').configure { dependsOn hazirla }

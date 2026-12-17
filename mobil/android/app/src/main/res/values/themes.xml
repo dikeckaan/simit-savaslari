@@ -1,0 +1,7 @@
+<resources>
+    <style name="Oyun" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#149EE9</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

@@ -12,61 +12,94 @@
 <meta property="og:description" content="Boğaz'ın en hırçın martısısın. Dal, bombala, simidini kaptırma.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://simit.kaandikec.com/kapak.jpg">
-<link rel="icon" href="/simge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/stil.css">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
 </head>
 <body>
+<svg class="simgeler" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 2.5L22 10Q25 12 22 14L8 21.5Q5 23 5 20Z"/></symbol>
+  <symbol id="i-ses" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/><path d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/></symbol>
+  <symbol id="i-sessiz" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/><path d="M16 9L22 15M22 9L16 15"/></symbol>
+  <symbol id="i-dur" viewBox="0 0 24 24"><path stroke-width="5" d="M7.5 5V19M16.5 5V19"/></symbol>
+  <symbol id="i-kupa" viewBox="0 0 24 24"><path d="M6 3H18V8C18 18 6 18 6 8ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 16V20M7 21H17"/></symbol>
+  <symbol id="i-yardim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9C9 4 18 6 15 10Q12 12 12 13M12 17V17.1"/></symbol>
+  <symbol id="i-tuy" viewBox="0 0 24 24"><path d="M4 20L15 9M6 18L7 11L14 4A5 5 0 0 1 21 11L18 14H14L15 16L12 18Z"/></symbol>
+  <symbol id="i-yildirim" viewBox="0 0 24 24"><path d="M14 2L4 14H11L10 22L20 10H13Z" fill="currentColor"/></symbol>
+  <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></symbol>
+  <symbol id="i-bomba" viewBox="0 0 24 24"><circle cx="10" cy="14" r="7" fill="currentColor"/><path d="M14 8L17 5M17 2V3M21 4L20 5M21 9L20 8"/></symbol>
+  <symbol id="i-dal" viewBox="0 0 24 24"><path d="M2 3L22 11L2 21L8 12Z" fill="currentColor"/><path d="M5 12H1"/></symbol>
+</svg>
 <canvas id="c" aria-label="Oyun alanı"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<div id="ust" hidden>
-  <button id="b-ses" type="button" aria-label="Sesi kapat">🔊</button>
-  <button id="b-dur" type="button" aria-label="Duraklat" hidden>II</button>
+<div id="ust">
+  <button id="b-ses" class="yuvarlak" type="button" aria-label="Sesi kapat"><svg><use href="#i-ses"/></svg></button>
+  <button id="b-dur" class="yuvarlak" type="button" aria-label="Duraklat" hidden><svg><use href="#i-dur"/></svg></button>
 </div>
-
-<main id="menu" class="perde" hidden>
-  <div class="orta">
-    <h1>Simit<br>Savaşları</h1>
-    <p class="giris">Boğaz'ın en hırçın martısısın. Vapurdan atılan her simit senin, kargalar aksini düşünüyor.</p>
-    <button id="basla" class="ana" type="button">Havalan</button>
-    <p id="nasil" class="ince"></p>
-    <p id="menu-rekor" class="ince guclu"></p>
-    <section class="liste" hidden><h2>En iyi martılar</h2><ol class="tablo"></ol></section>
+<main id="menu">
+  <div class="lobi">
+    <h1><img src="baslik.svg" alt="Simit Savaşları"></h1>
+    <div class="secim">
+      <div class="mod" role="group" aria-label="Zorluk">
+        <button id="rahat" aria-pressed="true"><svg><use href="#i-tuy"/></svg>Rahat</button>
+        <button id="klasik" aria-pressed="false"><svg><use href="#i-yildirim"/></svg>Klasik</button>
+      </div>
+      <button id="basla" class="ana"><svg><use href="#i-play"/></svg>Havalan</button>
+      <div class="satir">
+        <button id="skorlar" class="yan"><svg><use href="#i-kupa"/></svg>Skorlar</button>
+        <button id="yardim" class="yan"><svg><use href="#i-yardim"/></svg>Nasıl oynanır?</button>
+      </div>
+      <p id="menu-rekor" hidden></p>
+    </div>
   </div>
 </main>
-
-<section id="kart" class="perde koyu" hidden aria-labelledby="kart-baslik">
-  <div class="genis">
-    <h2 id="kart-baslik"></h2>
-    <p class="giris">Bir güç seç.</p>
-    <div id="kartlar"></div>
+<div id="hud" hidden>
+  <div id="durum"><div id="kalpler"></div><div id="haklar"></div></div>
+  <div id="sayac"><strong id="puan"></strong><span id="dalga"></span></div>
+  <div id="hedef"></div>
+  <div id="ipucu"></div>
+</div>
+<div id="aksiyon" hidden>
+  <button id="b-bomba"><svg><use href="#i-bomba"/></svg><span>Bomba</span><b id="bomba-adet"></b></button>
+  <button id="b-ciglik"><svg><use href="#i-ses"/></svg><span>Çığlık</span><b id="dolum"></b></button>
+  <button id="b-dal"><svg><use href="#i-dal"/></svg><span>Dalış</span></button>
+</div>
+<section id="bilgi" class="perde" hidden aria-labelledby="bilgi-baslik">
+  <div class="pano">
+    <button class="yuvarlak kapat" aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button>
+    <h2 id="bilgi-baslik">Nasıl oynanır?</h2>
+    <p id="amac"></p><div id="nasil"></div>
+    <button class="ana oyna">Havalan</button>
+    <details id="gizlilik" hidden><summary>Gizlilik ve destek</summary><p>Oyun çevrimdışı çalışır. Skorlar ve tercihler cihazında kalır. Reklam, izleme ve hesap yoktur. Paylaşmayı seçersen skor metnini seçtiğin uygulamaya iletirsin. Verilerini silmek için uygulamayı ve verilerini kaldırabilirsin.</p><p>simitsavaslari@kaandikec.com</p></details>
   </div>
 </section>
-
-<section id="dur" class="perde koyu" hidden aria-label="Duraklatıldı">
-  <div class="orta">
-    <h2>Çay molası</h2>
-    <button id="devam" class="ana" type="button">Devam et</button>
-    <button id="vazgec" class="yan" type="button">Ana ekrana dön</button>
+<section id="lider" class="perde" hidden aria-labelledby="lider-baslik">
+  <div class="pano">
+    <button class="yuvarlak kapat" aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button>
+    <h2 id="lider-baslik">En iyi martılar</h2><p id="tablo-not" role="status"></p>
+    <ol class="tablo"></ol><button class="ana oyna">Havalan</button>
   </div>
 </section>
-
-<section id="bitti" class="perde koyu" hidden aria-label="Oyun bitti">
-  <div class="orta">
-    <h2>Denize düştün</h2>
-    <p id="son-skor" class="dev"></p>
-    <p id="son-ozet" class="ince"></p>
-    <p id="rekor" class="ince guclu"></p>
+<section id="kart" class="perde" hidden aria-labelledby="kart-baslik">
+  <div class="genis"><p id="kart-sonuc"></p><h2 id="kart-baslik">Gücünü seç</h2><div id="kartlar"></div></div>
+</section>
+<section id="dur" class="perde" hidden aria-label="Duraklatıldı">
+  <div class="pano"><h2>Çay molası</h2><p id="dur-ozet"></p><button id="devam" class="ana"><svg><use href="#i-play"/></svg>Devam et</button>
+    <button id="yenile" class="yan">Yeniden başla</button><button id="vazgec" class="yan">Ana menü</button>
+  </div>
+</section>
+<section id="bitti" class="perde" hidden aria-label="Oyun bitti">
+  <div class="pano">
+    <h2>Denize düştün</h2><p id="son-skor"></p><p id="son-ozet"></p><p id="rekor"></p>
     <form id="kayit" hidden>
       <label for="ad">Tabloda görünecek ad</label>
-      <div class="satir"><input id="ad" maxlength="16" autocomplete="nickname" enterkeyhint="done"><button id="kaydet" class="ana kucuk" type="submit">Kaydet</button></div>
-      <p id="kaydet-not" class="hata" role="status"></p>
+      <div class="satir"><input id="ad" maxlength="16" autocomplete="nickname" enterkeyhint="done"><button id="kaydet" class="ana" type="submit">Kaydet</button></div>
+      <p id="kaydet-not" role="status"></p>
     </form>
-    <button id="tekrar" class="ana" type="button">Tekrar uç</button>
-    <div class="satir ortala"><button id="paylas" class="yan" type="button">Paylaş</button><button id="eve" class="yan" type="button">Ana ekran</button></div>
-    <section class="liste" hidden><h2>En iyi martılar</h2><ol class="tablo"></ol></section>
+    <button id="tekrar" class="ana">Tekrar uç</button>
+    <div class="satir"><button id="paylas" class="yan">Paylaş</button><button id="eve" class="yan">Ana menü</button></div>
+    <section class="liste" hidden><h3>En iyi martılar</h3><ol class="tablo"></ol></section>
   </div>
 </section>
 <noscript>Bu oyun JavaScript ile çalışır.</noscript>
-<script src="/oyun.js" defer></script>
-</body>
-</html>
+<script src="oyun.js" type="module"></script>
+</body></html>

@@ -25,3 +25,15 @@ test('sabit dosyalar, gizli dosyalar ve başlıklar', () => ac(async u => {
   assert.equal((await fetch(u + '/healthz')).status, 200);
 }));
 test('ad ve makullük', () => { assert.equal(adTemizle('  Kara\u0000  <b>Martı '), 'Kara bMartı'); assert.equal(adTemizle('a'), null); assert.equal(adTemizle('a.m.k'), null); assert.equal([...adTemizle('x'.repeat(50))].length, 16); assert.ok(makul(60000, 8, 240)); assert.ok(!makul(1.5, 1, 60)); assert.ok(!makul(10, 99, 60)); });
+test('mod bilete bağlıdır, tablolar ve sıralar birbirini etkilemez', () => ac(async u => {
+  const k = await al(u);
+  const r = (await (await fetch(u + '/api/basla?mod=rahat', { method: 'POST' })).json()).bilet;
+  t += 60e3;
+  await yolla(u, { bilet: k, ad: 'Eski', skor: 6000, dalga: 4 });
+  const sonuc = await yolla(u, { bilet: r, ad: 'Yeni', skor: 1000, dalga: 2, mod:'klasik' });
+  assert.equal((await sonuc.json()).sira, 1);
+  const adlar = async s => (await (await fetch(u + '/api/skor' + s)).json()).tablo.map(x => x.ad);
+  assert.deepEqual(await adlar(''), ['Eski']);
+  assert.deepEqual(await adlar('?mod=klasik'), ['Eski']);
+  assert.deepEqual(await adlar('?mod=rahat'), ['Yeni']);
+}));
