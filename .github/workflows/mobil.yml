@@ -2,7 +2,7 @@ name: Mobil dahili test
 on:
   push:
     branches: [main]
-    paths: ['public/**', 'mobil/**', 'package.json', '.github/workflows/mobil.yml']
+    paths: ['public/**', 'mobil/**', 'test/**', 'package.json', '.github/workflows/mobil.yml']
   workflow_dispatch:
 
 permissions:
@@ -48,9 +48,9 @@ jobs:
         with: {persist-credentials: false}
       - name: Android paketini derle
         env:
-          KEY_DATA: ${{ secrets.SIMIT_KEYSTORE_BASE64 }}
-          SIMIT_STORE_PASSWORD: ${{ secrets.SIMIT_STORE_PASSWORD }}
-          SIMIT_KEY_PASSWORD: ${{ secrets.SIMIT_STORE_PASSWORD }}
+          KEY_DATA: ${{ needs.test.outputs.play == 'true' && secrets.SIMIT_KEYSTORE_BASE64 || '' }}
+          SIMIT_STORE_PASSWORD: ${{ needs.test.outputs.play == 'true' && secrets.SIMIT_STORE_PASSWORD || '' }}
+          SIMIT_KEY_PASSWORD: ${{ needs.test.outputs.play == 'true' && secrets.SIMIT_STORE_PASSWORD || '' }}
           SIMIT_ALIAS: simit-upload
           READY: ${{ needs.test.outputs.play }}
         run: |
@@ -91,8 +91,15 @@ jobs:
           umask 077
           key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           printf '%s' "$ASC_PRIVATE_KEY" > "$key"
+          unset ASC_PRIVATE_KEY
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           archive="$RUNNER_TEMP/Simit.xcarchive"
           xcodebuild -project mobil/ios/Simit.xcodeproj -scheme Simit -configuration Release -destination generic/platform=iOS -archivePath "$archive" DEVELOPMENT_TEAM=AQ2Y664A4Z CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="$(node -p 'require("./package.json").version')" "${auth[@]}" archive
           xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist mobil/ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
-          node mobil/yayin.mjs apple
+      - name: TestFlight dahili grubuna ekle
+        if: needs.test.outputs.apple == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: node mobil/yayin.mjs apple
