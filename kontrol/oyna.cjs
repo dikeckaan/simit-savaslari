@@ -37,7 +37,7 @@ async function dene(b, url, mobil) {
   await bas('#skorlar'); await bas('#lider .kapat');
   await bas('#basla');
   const start = await oku();
-  assert.equal(start.hp,7); assert.equal(start.ch,3);
+  assert.equal(start.hp,6); assert.equal(start.ch,2);
   if (mobil) {
     const dev = await p.context().newCDPSession(p);
     const dokun = (type,...touchPoints) => dev.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -48,6 +48,7 @@ async function dene(b, url, mobil) {
     const kutu = await p.locator('#b-bomba').boundingBox();
     await dokun('touchStart',h,{x:kutu.x+30,y:kutu.y+30,id:2});
     assert.equal((await oku()).bomba,2);
+    assert.equal((await oku()).dalis,0);
     await dokun('touchCancel');
     assert.equal((await oku()).cubuk,false);
     await bas('#b-dal');
@@ -56,7 +57,7 @@ async function dene(b, url, mobil) {
     assert.ok((await oku()).x < start.x - 10);
     await p.keyboard.press('Space');
   }
-  assert.ok((await oku()).ch < 3);
+  assert.ok((await oku()).ch < 2);
   await bas('#b-dur');
   const dur = await oku(); await p.waitForTimeout(200);
   assert.equal(dur.st,'dur'); assert.equal((await oku()).sure,dur.sure);
@@ -78,9 +79,19 @@ async function dene(b, url, mobil) {
     const kutu = await p.locator('#b-dal').boundingBox();
     await dalis.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:kutu.x+42,y:kutu.y+42,id:1}]});
   } else await p.keyboard.down('Space');
-  await p.waitForSelector('#kart',{timeout:30000});
+  await p.waitForTimeout(1950);
+  assert.equal((await oku()).dalis,1, 'Basılı tutma tekrar dalış yapmamalı');
   if (mobil) await dalis.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   else await p.keyboard.up('Space');
+  for (let i=0;i<175;i++) {
+    const durum=await oku();
+    if (durum.st !== 'play') break;
+    if (durum.hedef && durum.ch) {
+      if (mobil) await bas('#b-dal'); else await p.keyboard.press('Space');
+    }
+    await p.waitForTimeout(150);
+  }
+  await p.waitForSelector('#kart',{timeout:3000});
   const son = await oku();
   console.log(etiket, 'dalga sonu', son);
   assert.ok(son.skor > 0 && son.dalga === 1);

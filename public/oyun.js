@@ -1,4 +1,4 @@
-import { MODLAR, dalgaPlani, canHesapla, hedefSec, rekorOku } from './denge.js';
+import { MODLAR, dalgaPlani, canHesapla, hedefSec, rekorOku, simitAtisi, miknatisMenzili } from './denge.js';
 'use strict';
 (() => {
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d', { alpha: false });
@@ -14,7 +14,7 @@ const yerel = location.protocol === 'file:' || location.hostname === 'appassets.
 const manzara = new Image();
 manzara.src = 'istanbul.webp';
 let modAdi = depo.al('mod') === 'klasik' ? 'klasik' : 'rahat', mod = MODLAR[modAdi];
-let plan, ilkSimit = 0, tamam = false, oturum = 0;
+let plan, atisNo, ilkRakip, ilkSimit = 0, tamam = false, oturum = 0;
 const rekorAnahtari = () => mod.yardim ? 'rahat_rekor' : 'rekor';
 const rekor = () => rekorOku(depo.al(rekorAnahtari()));
 if (!g.roundRect) g.roundRect = g.rect;
@@ -141,11 +141,11 @@ const ayikla = a => { let j = 0; for (let i = 0; i < a.length; i++) if (!a[i].de
 const uzak = (a, b) => hyp(a.x - b.x, a.y - b.y), carp = () => 1 + Math.min(7, kombo / 5 | 0);
 
 function sifirla() {
-  Object.assign(P, { x: W * .43, y: SEA * .5, vx: 0, vy: 0, face: 1, hp: mod.can, max: mod.can, inv: 2.6, dash: 0, dx: 1, dy: 0, ch: mod.hak, maxCh: mod.hak, rt: 0, rtMax: mod.dolum, yardimT: 0, sonHamle: 0,
+  Object.assign(P, { x: W * .43, y: SEA * .5, vx: 0, vy: 0, face: 1, hp: mod.can, max: mod.can, inv: 2.6, dash: 0, dx: 1, dy: 0, ch: mod.hak, maxCh: mod.hak, rt: 0, rtMax: mod.dolum, dalisAdet: 0,
     bomba: 3, maxBomba: 6, bombaN: 1, dmg: mod.hasar, spd: 335, mik: 0, cig: 0, cigK: 1, cigD: 6, krit: 0, iz: 0, zincir: 0, obur: mod.iyilesme, fl: 0, ang: 0, dead: false, sv: {} });
   P.hit.clear(); E = []; B = []; SI = []; BO = []; PA = []; TX = []; AL = []; IZ = []; PE = [];
   dalga = 0; skor = 0; kombo = 0; komboT = 0; enKombo = 0; sars = dur = agir = parla = 0; kuyruk = []; patron = null; afis = null;
-  yenen = 0; oldurulen = 0; sure = T = cam = 0; atisT = .45; girisBirak();
+  yenen = 0; oldurulen = 0; sure = T = cam = 0; atisNo = 1; atisT = .45; girisBirak();
 }
 function yaz(x, y, s, c = '#fff', z = 18, l = .9) { if (TX.length > 36) TX.shift(); TX.push({ x: clamp(x, 40, W - 40), y, s: String(s), c, z, t: l, l }); }
 function sac(x, y, n, o) {
@@ -171,7 +171,7 @@ function dal(tx, ty, hedef) {
   // Yakın hedefi geçip ekran kenarına fırlama.
   const mesafe = en ? clamp(uzak(en, P) + 26, 82, mod.menzil) : mod.menzil;
   P.dx = dx; P.dy = dy; if (Math.abs(dx) > .05) P.face = sgn(dx);
-  P.sonHamle = sure; P.dash = mesafe / 1250; P.yardimT = .54; P.ch--; P.hit.clear(); ses('dalis');
+  P.dalisAdet++; P.dash = mesafe / 1250; P.ch--; P.hit.clear(); ses('dalis');
   sac(P.x, P.y, 7, { c: ['#fff', '#dbeafe'], a: Math.atan2(-dy, -dx), sa: .5, v: [80, 260], l: [.2, .4] });
 }
 function bombala() {
@@ -346,7 +346,7 @@ function afisKoy(a, b) { afis = { a, b, t: 2.4 }; }
 function dalgaBaslat() {
   dalga++; ara = 0; dogT = dalga === 1 ? 1.6 : 1.1;
   plan = dalgaPlani(dalga, mod);
-  kuyruk = [...plan.sira]; ilkSimit = yenen; tamam = false;
+  kuyruk = [...plan.sira]; ilkRakip = oldurulen; ilkSimit = yenen; tamam = false;
   P.inv = Math.max(P.inv, 2); P.ch = P.maxCh; P.rt = 0;
   if (plan.patron) afisKoy(TUR[plan.patron].ad, 'Patron geliyor!');
   else if (dalga > 1) afisKoy(dalga + '. DALGA', {
@@ -355,7 +355,7 @@ function dalgaBaslat() {
 }
 function dalgalar(dt) {
   if (P.dead) return;
-  if (plan.hedef && yenen - ilkSimit >= plan.hedef) {
+  if (plan.hedef && oldurulen > ilkRakip && yenen - ilkSimit >= plan.hedef) {
     for (const a of AL) a.h = null;
     kuyruk.length = E.length = 0;
   }
@@ -383,7 +383,7 @@ function dalgalar(dt) {
     // Son karga simitle kaçmaz. Oyuncu dalış veya simit hedefini öğrenir.
     dogur(t, { takip: t === 'karga' && !kuyruk.length });
   }
-  dogT = Math.max(.9, (mod.yardim ? 2.15 : 1.85) - dalga * .055);
+  dogT = Math.max(.9, (mod.yardim ? 1.8 : 1.55) - dalga * .055);
 }
 function simitKoy(x, y, vx, vy, altin) { if (SI.length < 26) SI.push({ x, y, vx, vy, f: rnd(0, TAU), w: rnd(-4, 4), altin: !!altin, yas: 0 }); }
 const YOLCU = Array.from({ length: 8 }, (_, i) => ({ x: -150 + i * 41, t: 0, c: ['#e76f51', '#2a9d8f', '#e9c46a', '#8338ec', '#ef476f', '#118ab2', '#f78c6b', '#06d6a0'][i], s: ['#f2c9a1', '#d9a066', '#f6d7b8', '#b97a4b'][i % 4] }));
@@ -398,22 +398,18 @@ function guncelle(dt) {
   oyuncu(dt); dalgalar(dt); if (st !== 'play') return;
   // vapurdan simit
   if (!tamam && (atisT -= dt) <= 0) {
-    atisT = mod.yardim ? rnd(1.15, 1.8) : rnd(1.45, 2.3);
+    atisT = mod.yardim ? rnd(1.6, 2.25) : rnd(1.8, 2.5);
     const k = FL / 540, y = pick(YOLCU), x = FX + y.x * k, bas = SEA - 92 * k;
     y.t = .5;
-    // İlk simit uçuşu gösterir. Sonraki isabetli atışlar aktif oyuncuyu ödüllendirir.
-    const destek = mod.yardim && (sure < 1 || sure - P.sonHamle < 1.6);
-    const ustNokta = destek && R() < .6 ? clamp(P.y - 45, ust(), bas - 75) : rnd(ust(), bas - 60);
-    const v = Math.sqrt(840 * (bas - ustNokta));
-    const vx = destek ? clamp((P.x - x) * 420 / v + rnd(-50, 50), -210, 210) : rnd(-70, 70);
-    simitKoy(x, bas, vx, -v, R() < .075);
+    const { vx, vy } = simitAtisi(x, bas, ust(), W, atisNo++);
+    simitKoy(x, bas, vx, vy, R() < .045);
   }
   for (const y of YOLCU) if (y.t > 0) y.t -= dt;
   for (const s of SI) {
     s.yas += dt; s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.f += s.w * dt;
     if (s.x < 16 || s.x > W - 16) { s.vx *= -1; s.x = clamp(s.x, 16, W - 16); }
     const d = uzak(s, P);
-    if (d < mod.cekim + P.mik * 70 && !P.dead && s.yas > .12) {
+    if (d < miknatisMenzili(P.mik) && !P.dead && s.yas > .12) {
       yonel(s, P.x, P.y, 620, dt, 16);
     }
     if (d < mod.tut && !P.dead && (!tamam || plan.patron) && s.yas > .12) {
@@ -479,7 +475,6 @@ function tehditler(dt) {
   }
 }
 function oyuncu(dt) {
-  P.yardimT -= dt;
   if (P.dead) { P.vy += 700 * dt; P.x += P.vx * dt; P.y += P.vy * dt; P.ang += dt * 7; if (P.y > SEA && !P.bat) { P.bat = 1; sac(P.x, SEA, 20, { c: ['#e0fbfc'], a: -1.57, sa: .6, v: [100, 380], g: 800 }); } return; }
   P.bat = 0; P.inv -= dt; P.fl += dt * (9 + hyp(P.vx, P.vy) * .014);
   if (P.ch < P.maxCh && (P.rt += dt) >= P.rtMax) { P.rt = 0; P.ch++; }
@@ -521,20 +516,10 @@ function girdi() {
   const p = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean);
   if (p && hyp(p.axes[0], p.axes[1]) > .2) { x = p.axes[0]; y = p.axes[1]; }
   const m = hyp(x, y);
-  if (m >= .12) P.sonHamle = sure;
   inp.x = m < .12 ? 0 : x / Math.max(m, 1); inp.y = m < .12 ? 0 : y / Math.max(m, 1);
   if (p) {
     const b = p.buttons.map(q => q.pressed), yeni = i => b[i] && !pedOnce[i];
     if (yeni(0)) dal(); if (yeni(1) || yeni(2)) bombala(); if (yeni(3)) ciglik(); if (yeni(9)) duraklat(); pedOnce = b;
-  }
-  if (st !== 'play' || P.dead || P.dash > 0 || P.ch < 1 || P.yardimT > 0 || tamam) return;
-  const bas = tus.Space || tus.KeyJ || [...basili.values()].includes($('b-dal'));
-  if (bas) {
-    const e = kilit(mod.yardim ? {x:0,y:0} : inp);
-    if (e) dal(undefined, undefined, e);
-  } else if (mod.yardim && cubuk?.surukle) {
-    const e = kilit({x:0,y:0}, 130);
-    if (e) dal(undefined, undefined, e);
   }
 }
 function tut(e) {
@@ -564,7 +549,7 @@ cv.onpointerdown = e => {
     return;
   }
   dokun = true;
-  if (cubuk) { dal(undefined, undefined, kilit({x:0,y:0})); return; }
+  if (cubuk) return;
   cubuk = { id:e.pointerId, ox:e.clientX, oy:e.clientY, x:e.clientX, y:e.clientY, bas:T };
 };
 cv.onpointermove = e => {
@@ -790,11 +775,11 @@ function gosterge() {
   yazdir('puan', skor.toLocaleString('tr-TR')); yazdir('dalga', dalga + '. dalga');
   const kalan = kuyruk.length + E.length;
   yazdir('hedef', tamam ? 'Dalga tamam!' : plan.patron ? '' : plan.hedef
-    ? (Math.min(yenen - ilkSimit, plan.hedef) + '/' + plan.hedef + ' simit topla veya rakipleri yen')
+    ? (Math.min(yenen - ilkSimit, plan.hedef) + '/' + plan.hedef + ' simit' + (oldurulen === ilkRakip ? ' + 1 rakip' : '') + ' veya tüm rakipler')
     : 'Kalan rakip ve grup · ' + kalan);
   yazdir('ipucu', dalga !== 1 || sure > 12 || tamam ? '' : sure < 5
-    ? (dokun ? mod.yardim ? 'Sürükle ve uç, yakında otomatik dal' : 'Uçmak için sürükle' : 'WASD veya yön tuşlarıyla uç')
-    : (dokun ? 'Dalışı basılı tut, hedefe kilitlen' : 'Dalış için boşluk tuşunu basılı tut'));
+    ? (dokun ? 'Sürükleyerek uç, simitleri yakala' : 'WASD veya yön tuşlarıyla uç')
+    : (dokun ? 'Hedefe dokun veya Dalış’a bas' : 'Dalmak için Boşluk’a bas'));
   yazdir('bomba-adet', P.bomba); yazdir('dolum', P.cig < 1 ? '%' + Math.floor(P.cig * 100) : 'Hazır');
   for (const [id, hazir, ad, kisayol] of [['dal', P.ch, 'Dalış', 'Boşluk'], ['bomba', P.bomba, 'Bomba', 'K'], ['ciglik', P.cig >= 1, 'Çığlık', 'L']]) {
     const dugme = $('b-' + id);
@@ -831,7 +816,7 @@ function gosterge() {
 }
 function oyuncuCiz() {
   if (!P.dead && P.dash <= 0) {
-    const e = P.ch > 0 && kilit(dokun || (tus.Space && mod.yardim) ? {x:0,y:0} : inp);
+    const e = P.ch > 0 && kilit(dokun ? {x:0,y:0} : inp);
     if (e) {
       g.save(); g.translate(e.x, e.y); g.lineCap = 'round';
       for (let i = 0; i < 4; i++) {
@@ -872,7 +857,7 @@ const GUC = [
   { k: 'kanat', i: '🕊️', n: 'Lodos Kanadı', d: 'Daha hızlı uç, dalış daha çabuk dolsun', m: 4, f() { P.spd *= 1.1; P.rtMax *= .84; } },
   { k: 'can', i: '❤️', n: 'Kalın Tüy', d: '+1 can ve 2 can iyileş', m: 4, f() { P.max++; P.hp = Math.min(P.max, P.hp + 3); } },
   { k: 'bomba', i: '💩', n: 'Bereketli Bağırsak', d: 'Her atışta +1 bomba, +2 depo', m: 4, f() { P.bombaN++; P.maxBomba += 2; P.bomba = P.maxBomba; } },
-  { k: 'mik', i: '🧲', n: 'Susam Mıknatısı', d: 'Simitler sana doğru uçar', m: 3, f() { P.mik++; } },
+  { k: 'mik', i: '🧲', n: 'Susam Mıknatısı', d: 'Yakındaki simitleri çeker', m: 3, f() { P.mik++; } },
   { k: 'suru', i: '🐦', n: 'Sürü Desteği', d: 'Yanında savaşan bir martı', m: 4, f() { AL.push({ x: P.x, y: P.y, vx: 0, vy: 0, fl: 0, tm: 1 }); AL.forEach((a, i) => { a.i = i; }); } },
   { k: 'cig', i: '📣', n: 'Gür Çığlık', d: 'Çığlık daha hızlı dolar, daha sert vurur', m: 3, f() { P.cigK *= 1.35; P.cigD += 4; } },
   { k: 'iz', i: '🌪️', n: 'Fırtına İzi', d: 'Dalışın arkasında can yakan rüzgâr kalır', m: 3, f() { P.iz++; } },
@@ -891,8 +876,7 @@ function goster(ekran) {
 }
 function kartAc(can) {
   st = 'up'; ara = 0; girisBirak(); kartT = performance.now(); ses('kart');
-  const h = GUC.filter(u => (P.sv[u.k] || 0) < u.m), sec = [];
-  if (dalga === 1 && mod.yardim) sec.push(h.splice(h.findIndex(u => u.k === 'suru'), 1)[0]);
+  const h = GUC.filter(u => (P.sv[u.k] || 0) < u.m && (dalga >= 3 || !['suru','mik','zincir'].includes(u.k))), sec = [];
   while (sec.length < 3 && h.length) sec.push(h.splice(R() * h.length | 0, 1)[0]);
   if (!sec.length) sec.push({k:'mola', n:'Çay molası', i:'☕', d:'Tüm güçler açık. Canını doldur.', f(){ P.hp = P.max; }});
   const k = $('kartlar'); k.textContent = '';
@@ -1009,11 +993,11 @@ function sesDugme() {
 }
 function bilgiAc() {
   st = 'bilgi'; goster(st); $('gizlilik').hidden = !yerel;
-  yazdir('amac', mod.yardim ? 'Simit hedefini tamamla veya tüm rakipleri yen. Her beşinci dalgada patronu devir!' : 'Tüm rakipleri yen. Her beşinci dalgada patronu devir!');
+  yazdir('amac', mod.yardim ? 'Simit hedefini tamamlayıp en az bir rakibi yen veya tüm rakipleri temizle. Her beşinci dalgada patronu devir!' : 'Tüm rakipleri yen. Her beşinci dalgada patronu devir!');
   const alan = $('nasil'); alan.replaceChildren();
   const ipuclari = [
-    ['Uçuş', dokun ? 'Ekranın herhangi bir yerinde parmağını sürükle.' + (mod.yardim ? ' Yaklaşınca martın kendisi dalar.' : '') : 'WASD, yön tuşları veya oyun kolunun sol çubuğuyla uç.'],
-    ['Dalış', (dokun ? 'Hedefe dokun veya Dalış düğmesini basılı tut.' : 'Fareyle hedefe tıkla, Boşluk tuşunu basılı tut veya oyun kolunda A’ya bas.') + ' Dalarken hasar almazsın.'],
+    ['Uçuş', dokun ? 'Ekranın herhangi bir yerinde parmağını sürükle.' : 'WASD, yön tuşları veya oyun kolunun sol çubuğuyla uç.'],
+    ['Dalış', (dokun ? 'Hedefe dokun veya Dalış düğmesine bas.' : 'Fareyle hedefe tıkla, Boşluk tuşuna bas veya oyun kolunda A’ya bas.') + ' Dalarken hasar almazsın.'],
     ['Bomba' + (dokun ? '' : ' · K / sağ tık / B'), 'Altındaki rakiplere bomba bırak. Her simit bir bomba verir.'],
     ['Çığlık' + (dokun ? '' : ' · L / Y'), 'Dolduğunda rakiplere hasar verir ve mermileri temizler.'],
     ['Can', 'Her ' + mod.iyilesme + ' simitte veya altın simit yediğinde bir can kazanırsın.'],
@@ -1069,7 +1053,7 @@ function kare(t) {
 }
 boyutla(); sesDugme(); menuye(); requestAnimationFrame(kare);
 if (['127.0.0.1', 'localhost'].includes(location.hostname) && location.search === '?test=1') {
-  window.__s = { oku: () => ({ st, dalga, skor, hp:P.hp, ch:P.ch, x:P.x, y:P.y, sure, yenen, oldurulen,
+  window.__s = { oku: () => ({ st, dalga, skor, dalis:P.dalisAdet, hedef:!!kilit({x:0,y:0}), hp:P.hp, ch:P.ch, x:P.x, y:P.y, sure, yenen, oldurulen,
     rakip:E.map(e => e.t), patron:patron?.hp, bomba:P.bomba, mod:modAdi, dokun, cubuk:!!cubuk, W,H,S }) };
 }
 })();

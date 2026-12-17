@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODLAR, canHesapla, dalgaPlani, hedefSec, rekorOku } from '../public/denge.js';
+import { MODLAR, canHesapla, dalgaPlani, hedefSec, rekorOku, simitAtisi, miknatisMenzili } from '../public/denge.js';
 
 const { rahat, klasik } = MODLAR;
-test('Rahat modun ilk dalgası üç rakip veya dört simit', () => {
+test('Rahat modun ilk dalgası dört rakip veya altı simit ve bir rakip', () => {
   const plan = dalgaPlani(1, rahat);
-  assert.deepEqual(plan.sira, ['karga', 'guvercin', 'karga']);
+  assert.deepEqual(plan.sira, ['karga', 'guvercin', 'karga', 'karga']);
   assert.equal(plan.sinir, 2);
-  assert.equal(plan.hedef, 4);
+  assert.equal(plan.hedef, 6);
   assert.equal(dalgaPlani(1, klasik).hedef, 0);
   assert.ok(rahat.can > klasik.can && rahat.dolum < klasik.dolum);
   assert.equal(canHesapla(2,2,false,klasik),2);
@@ -41,4 +41,15 @@ test('kilit, yönü ve menzili gözetir, ölü ve görünmeyenleri atlar', () =>
 test('geçerli eski rekor korunur, hatalı kayıtlar sıfırlanır', () => {
   assert.equal(rekorOku('4300'),4300);
   for (const v of [null,'hata',-1,1.5,'Infinity','1e80']) assert.equal(rekorOku(v),0);
+});
+
+test('mıknatıs kartı olmadan çekim yok, atışlar dönüşümlü yay çizer', () => {
+  assert.deepEqual([0,1,2,3].map(miknatisMenzili), [0,76,104,132]);
+  for (const w of [520, 920]) {
+    for (const sira of [0,1]) {
+      const {vx,vy} = simitAtisi(w/2, 650, 100, w, sira, () => .5);
+      assert.ok(sira ? vx > 0 : vx < 0);
+      assert.ok(vy < 0 && 650 - vy*vy/840 >= 100);
+    }
+  }
 });
