@@ -222,7 +222,6 @@
         out,
         id === 4 || id === 7 ? 1150 : 1700,
       );
-      if (bar % 8 >= 4 || quiet) ton(t + step * 1.5, f * 1.5, f * 1.5, step * 2, 0.066, 'sine', out);
       if (oriental && bars[o][i + 1] === '.') ton(t + 0.035, f * 1.005, f, 0.18, 0.1, 'triangle', out);
       if ((id === 7 || id === 9) && i % 4 === 0) ton(t, f * 0.5, f * 0.5, 0.165, 0.15, 'triangle', out);
     }
