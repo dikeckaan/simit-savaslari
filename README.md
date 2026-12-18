@@ -1,4 +1,16 @@
-# Simit Savaşları
+# Simit Savaşları 2.0
+
+## Simit Kapmaca
+
+**Hızlı Maç** 11 saniye içinde diğer oyuncuları bulur. **Oda kur** ile altı haneli özel kod oluşturulur. Koda dokunup davet paylaşabilir, **Kodla katıl** ile arkadaşının odasına girebilirsin. Kurucu başlattığında boş yerler botlara gider. Sekiz martı 90 saniyede en çok puanı toplamaya çalışır. Son 15 saniyede altın simit üç puandır.
+
+Sürükle veya WASD ile yön ver. Dalış (Boşluk, sol tık veya A) rakibe çarpınca en çok iki simit düşürür. Rüzgâr (E, sağ tık veya B) yakındaki rakipleri iter. Maç menüsü süreyi durdurmaz. Rövanşa katılanlar 9 saniye sonra veya herkes hazır olduğunda tekrar oynar. Takma ad, atkı ve maç istatistikleri cihazda tutulur.
+
+Tek Node süreci, ws (MIT) ile /arena üzerinden protokol 2 kullanır. Sunucu 30 Hz fizik ve 15 Hz görüntü güncellemesi çalıştırır. Geçici koltuk anahtarıyla 15 saniye yeniden bağlanma süresi vardır. Sunucu yeniden başlatılırsa maçlar kapanır. Tek kopya çalıştırın ve ters vekilde WebSocket yükseltmesine izin verin. Mobil istemciler wss://simit.kaandikec.com/arena adresine bağlanır.
+
+120 oda, 600 bağlantı, IP başına dakikada 50 bağlantı ve 768 bayt ileti sınırı vardır. Hız sınırlaması için güvenilir proxy istemci IP başlığını kendisi yazmalıdır. Profil yereldir, kimlik doğrulaması yapmaz. Takma ad filtresi sınırlıdır. Sohbet yoktur. Kötüye kullanımı destek adresine bildirin. Ek ücretli hizmet kurulmaz, sunucu ve trafik kullanımı oyuncu sayısıyla artar.
+
+## Tek oyunculu
 
 Boğaz’da uç, vapurdan atılan simitleri kap ve dalışlarla rakiplerini yen. Her dalgada bir güç seç. Beşinci dalgada Karga Kral, onuncuda Vapur Kedisi, on beşincide Baş Zabıta gelir.
 
@@ -16,9 +28,10 @@ Boğaz’da uç, vapurdan atılan simitleri kap ve dalışlarla rakiplerini yen.
 
 ## Web
 
-Node.js 24 veya üzeri gerekir. Sunucunun ek paket bağımlılığı yoktur.
+Node.js 24 veya üzeri gerekir. Paketler kilit dosyasından kurulur.
 
 ```sh
+npm ci --ignore-scripts
 node --test
 node sunucu.js
 ```
@@ -29,7 +42,7 @@ Chrome ve Playwright kuruluysa `node kontrol/oyna.cjs` dokunma ve klavye senaryo
 
 ## Mobil
 
-Android ve iOS oyun kodunu, yazı tiplerini, sesleri ve resimleri paket içinde çalıştırır. Başlatmak için web sunucusu gerekmez. Skorlar ve tercihler cihazda tutulur. Telefonun paylaşım menüsü oyuncu istediğinde açılır. Her iki sürüm de uygulama arka plana geçince duraklar.
+Android ve iOS oyun kodunu, yazı tiplerini, sesleri ve resimleri paket içinde çalıştırır. Başlatmak için web sunucusu gerekmez. Skorlar ve tercihler cihazda tutulur. Telefonun paylaşım menüsü oyuncu istediğinde açılır. Tek oyunculu oyun arka plana geçince duraklar. Çevrimiçi maç diğer oyuncularla devam eder.
 
 ```sh
 node mobil/hazirla.mjs

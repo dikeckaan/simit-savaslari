@@ -1,0 +1,711 @@
+#menu {
+  background-size: cover;
+  background-position: 60% center;
+}
+#menu:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, #0334794a, transparent 53%), linear-gradient(0deg, #002c5f52, transparent 17%);
+}
+#menu nav,
+#profil,
+#ust {
+  position: fixed;
+  top: calc(var(--ust) + 16px);
+  display: flex;
+  gap: 9px;
+}
+#menu nav {
+  right: calc(var(--sag) + 76px);
+}
+#profil {
+  left: calc(var(--sol) + 20px);
+  background: linear-gradient(#214a73, #102847);
+  padding: 3px 15px 3px 4px;
+  border: 2px solid #081e38;
+  border-radius: 40px;
+  box-shadow:
+    0 3px #071f39,
+    inset 0 2px #ffffff26;
+  text-align: left;
+}
+#profil canvas {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(#56cafa, #fff6d7);
+  border: 2px solid #fff;
+}
+#profil b {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#profil svg {
+  width: 15px;
+  margin-left: 3px;
+  color: #a4cbe9;
+}
+#profil small {
+  display: block;
+  color: #ffda52;
+  margin-top: 4px;
+  font-size: 12px;
+}
+#menu nav svg {
+  width: 25px;
+  height: 25px;
+}
+#skorlar svg {
+  fill: #ffc924;
+}
+.iskele {
+  position: absolute;
+  left: 24%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(40vw, 65vh, 620px);
+  text-align: center;
+}
+.iskele h1 {
+  width: 100%;
+  margin: 0 auto 2.8vh;
+  pointer-events: none;
+}
+.rota {
+  display: grid;
+  gap: clamp(13px, 2vh, 22px);
+  width: min(98%, 49vh, 460px);
+  margin: auto;
+}
+#hizli {
+  min-height: clamp(68px, 10.8vh, 100px);
+  font-size: clamp(25px, 4.3vh, 41px);
+  justify-content: space-between;
+  gap: 6px;
+  padding-inline: 7%;
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 12%,
+      #fff5 12% 18%,
+      transparent 18% 20%,
+      #fff4 20% 23%,
+      transparent 23%
+    ),
+    linear-gradient(#ffea70, #ffbc21 82%);
+  text-shadow: 0 2px #fff6a5;
+}
+#hizli > svg:first-child {
+  width: 1.38em;
+  height: 1.38em;
+}
+#hizli > svg:last-child {
+  width: 0.7em;
+}
+#hizli small {
+  display: block;
+  font-size: clamp(12px, 1.84vh, 17px);
+  margin-top: 4px;
+  letter-spacing: 0;
+  color: #653a07;
+  text-shadow: none;
+}
+.odalar,
+.yatay {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.odalar button {
+  flex: 1;
+  min-height: clamp(48px, 6.9vh, 64px);
+  background: linear-gradient(#34cde9, #0286ca);
+  border: 3px solid var(--lacivert);
+  box-shadow:
+    inset 0 3px #9cf7ff,
+    inset 0 -4px #0066a7,
+    0 4px var(--lacivert);
+  border-radius: 17px;
+  font-size: clamp(15px, 2.45vh, 22px);
+  text-shadow: 0 2px #065085;
+  white-space: nowrap;
+}
+.odalar svg {
+  filter: drop-shadow(0 2px #025b8e);
+}
+.solo {
+  position: relative;
+  background: #0e254af5;
+  border: 3px solid #091d38;
+  padding: 8px 10px 12px;
+  border-radius: 19px;
+  box-shadow:
+    0 4px #06152d,
+    inset 0 2px #40618a;
+}
+.ayir,
+.etiket {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  font-weight: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #b7e1ff;
+  margin: 0 4px 6px;
+}
+.ayir:before,
+.ayir:after,
+.etiket:before,
+.etiket:after {
+  content: '';
+  height: 2px;
+  background: #88caff42;
+  flex: 1;
+}
+.yatay .mod {
+  flex: 1;
+  border: 0;
+  background: #061935;
+  box-shadow: 0 2px #ffffff21;
+}
+.yatay .mod button {
+  font-size: clamp(14px, 2vh, 18px);
+  min-height: 37px;
+}
+.yatay .mod button[aria-pressed='true'] {
+  background: #aceeff;
+}
+#basla.yan {
+  min-height: 44px;
+  font-size: clamp(16px, 2.4vh, 22px);
+  text-transform: none;
+  text-shadow: none;
+  border-radius: 13px;
+  padding-inline: 0.75em;
+}
+#menu-rekor {
+  position: static;
+  margin: 6px auto -6px;
+  font-size: 13px;
+  background: transparent;
+  padding: 0;
+}
+.perde {
+  background: linear-gradient(#051e47a8, #001431db);
+  backdrop-filter: blur(5px);
+}
+.pano {
+  background: linear-gradient(155deg, #204c7a, #102749 64%);
+  border: 3px solid #071f3e;
+  box-shadow:
+    inset 0 3px #619dc3,
+    0 7px #06152d,
+    0 20px 60px #031b4a80;
+}
+#salon .pano {
+  max-width: 475px;
+  padding: 26px 22px 24px;
+}
+#salon #ayril {
+  position: absolute;
+  right: -6px;
+  top: -10px;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+}
+.etiket {
+  color: #ffda59;
+  justify-content: center;
+  margin: 0 22px 12px;
+}
+#salon h2 {
+  font-size: clamp(28px, 6vmin, 39px);
+}
+#salon p {
+  font-size: 15px;
+}
+#salon form {
+  display: grid;
+  gap: 12px;
+}
+#salon input {
+  text-align: center;
+}
+#kod,
+#salon #odakod {
+  font-size: 31px;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+#salon #odakod {
+  border: 2px dashed #7eceeb;
+  border-radius: 16px;
+  background: #081e3f;
+  padding: 10px;
+  color: #ffdc5e;
+}
+#renk {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 3px;
+}
+#renk button {
+  min-height: 0;
+  width: min(8vw, 39px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #001939;
+}
+#renk button[aria-pressed='true'] {
+  border-color: white;
+  box-shadow: 0 0 0 2px #45cefd;
+  transform: scale(1.08);
+}
+#takim {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 16px;
+}
+#takim:empty {
+  display: none;
+}
+#takim > div,
+#siralar > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 9px;
+  background: #061d3b99;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 14px;
+}
+#takim canvas,
+#siralar canvas {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+#takim .bos {
+  height: 46px;
+  border: 1.5px dashed #6081a2;
+  color: #bdd5ea;
+  justify-content: center;
+  background: transparent;
+}
+#takim span,
+#siralar span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+#siralar > div {
+  margin-top: 4px;
+  padding-block: 2px;
+}
+#siralar b {
+  color: #ffd241;
+}
+#salon .sen {
+  background: #145778;
+  box-shadow: inset 0 0 0 2px #6debff;
+}
+#salon small {
+  color: #a9d7f6;
+}
+#mac {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#mac button {
+  pointer-events: auto;
+  touch-action: none;
+}
+#kronometre,
+#ben,
+#mac-cik {
+  position: absolute;
+  top: calc(var(--ust) + 11px);
+}
+#kronometre,
+#ben,
+#duyuru {
+  padding: 6px 16px;
+  background: #102845f5;
+  border: 2px solid #061a3b;
+  border-radius: 18px;
+  box-shadow:
+    0 3px #071834,
+    inset 0 2px #ffffff35;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 1000;
+  font-variant-numeric: tabular-nums;
+}
+#kronometre {
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 1.05;
+}
+#sira {
+  display: block;
+  color: #88e6ff;
+  font-size: 13px;
+  margin-top: 3px;
+}
+#ben {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  left: calc(var(--sol) + 12px);
+  color: #ffda56;
+  padding: 4px 12px 4px 6px;
+}
+#ben img {
+  width: 33px;
+}
+#mac-cik {
+  right: calc(var(--sag) + 12px);
+}
+#komut {
+  position: absolute;
+  bottom: calc(var(--alt) + 19px);
+  right: calc(var(--sag) + 17px);
+  display: flex;
+  gap: 11px;
+  align-items: end;
+}
+#komut button {
+  width: 76px;
+  height: 76px;
+  flex-direction: column;
+  gap: 3px;
+  border: 3px solid #081b37;
+  border-radius: 50%;
+  box-shadow:
+    0 4px #071b36,
+    inset 0 4px #ffffff73,
+    inset 0 -5px #0b1e3940;
+  background: #69edfc;
+  color: #072242;
+  font-size: 14px;
+}
+#komut #atla {
+  width: 96px;
+  height: 96px;
+  background: #ffcb33;
+  font-size: 17px;
+}
+#komut svg {
+  width: 2em;
+  height: 2em;
+}
+#komut button.bekle {
+  background: #182f56eb !important;
+  color: white;
+}
+#duyuru {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  color: #ffdd52;
+  font-size: clamp(24px, 6vw, 48px);
+  white-space: nowrap;
+}
+#duyuru:empty {
+  display: none;
+}
+@media (orientation: portrait) {
+  #menu {
+    background-image: url(dikey.webp);
+    background-size: 100% 100%;
+    background-position: center;
+  }
+  .iskele {
+    top: calc(var(--ust) + 8.7vh);
+    bottom: calc(var(--alt) + 3.7vh);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .iskele h1 {
+    width: min(74vw, 39vh);
+    margin: 0;
+  }
+  .rota {
+    width: min(90vw, 49vh, 460px);
+    margin: 0;
+    gap: 13px;
+  }
+  #hizli {
+    min-height: clamp(65px, 9vh, 87px);
+    font-size: clamp(25px, 3.6vh, 37px);
+  }
+  .odalar button {
+    min-height: clamp(45px, 6vh, 58px);
+    font-size: clamp(15px, 2.2vh, 21px);
+  }
+  #profil b {
+    max-width: 25vw;
+    font-size: 14px;
+  }
+}
+@media (max-height: 700px), (max-width: 650px) {
+  #profil,
+  #ust,
+  #menu nav {
+    top: calc(var(--ust) + 9px);
+    gap: 6px;
+  }
+  #profil {
+    left: calc(var(--sol) + 10px);
+    min-height: 41px;
+    padding: 2px 10px 2px 3px;
+  }
+  #profil canvas {
+    width: 34px;
+    height: 34px;
+  }
+  #profil small {
+    font-size: 10px;
+  }
+  #ust {
+    right: calc(var(--sag) + 10px);
+  }
+  #menu nav {
+    right: calc(var(--sag) + 60px);
+  }
+  #menu nav button,
+  #ust button {
+    width: 44px;
+    height: 44px;
+  }
+  .rota {
+    gap: 11px;
+  }
+  .solo {
+    padding: 5px 6px 7px;
+  }
+  .ayir {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .yatay .mod button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+  #basla.yan {
+    min-height: 38px;
+    font-size: 15px;
+  }
+  #komut button {
+    width: 64px;
+    height: 64px;
+    font-size: 12px;
+  }
+  #komut #atla {
+    width: 78px;
+    height: 78px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  .iskele {
+    top: 55%;
+    left: 25%;
+    width: 44vw;
+  }
+  .iskele h1 {
+    width: min(38vw, 51vh);
+    margin-bottom: 9px;
+  }
+  .rota {
+    width: min(45vw, 78vh);
+    gap: 9px;
+  }
+  #hizli {
+    min-height: 52px;
+    font-size: 21px;
+    border-radius: 16px;
+  }
+  #hizli small {
+    font-size: 11px;
+  }
+  .odalar button {
+    font-size: 14px;
+    min-height: 39px;
+    border-radius: 13px;
+  }
+  .yatay {
+    gap: 4px;
+  }
+  .yatay .mod button {
+    font-size: 12px;
+    min-height: 29px;
+  }
+  #basla.yan {
+    font-size: 14px;
+    min-height: 35px;
+    padding-inline: 8px;
+  }
+  .ayir {
+    display: none;
+  }
+  #menu-rekor {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  #menu {
+    background-size: 100% 100%;
+  }
+}
+@media (max-width: 350px) {
+  #profil svg {
+    display: none;
+  }
+  .rota {
+    width: 94vw;
+  }
+}
+#salon {
+  background:
+    linear-gradient(140deg, #052653a6, #011738ce),
+    url(bogaz.webp) center/cover;
+}
+@media (orientation: portrait) {
+  #salon {
+    background-image: linear-gradient(#05265399, #011738dc), url(dikey.webp);
+  }
+}
+#takim > div {
+  position: relative;
+  gap: 4px;
+  padding: 5px 6px;
+}
+#takim > div:not(.bos) {
+  display: grid;
+  grid-template-columns: 33px 1fr;
+  grid-template-rows: 1fr 1fr;
+  row-gap: 0;
+}
+#takim canvas {
+  grid-row: 1/3;
+}
+#takim small {
+  text-align: left;
+  font-size: 11px;
+}
+#takim span {
+  font-size: 14px;
+}
+#takim > div:not(.bos) small:empty:after {
+  content: 'Hazır';
+}
+#istatistik {
+  font-size: 14px;
+  color: #a0defe;
+}
+#kimlik .ana,
+#kodgir .ana {
+  width: 100%;
+}
+#salon .ana:disabled {
+  opacity: 1;
+  color: #cce6ff;
+  background: #102646;
+  border-color: #061d3d;
+  box-shadow: inset 0 1px #477496;
+  font-size: 19px;
+}
+@media (orientation: portrait) and (max-width: 380px) {
+  #komut button {
+    width: 54px;
+    height: 54px;
+    font-size: 11px;
+  }
+  #komut #atla {
+    width: 69px;
+    height: 69px;
+    font-size: 13px;
+  }
+  #komut {
+    gap: 6px;
+    right: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  #salon .pano {
+    padding: 14px 18px;
+  }
+  #salon p {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  #salon h2 {
+    font-size: 26px;
+  }
+  #salon .etiket {
+    margin-bottom: 4px;
+  }
+  #salon #odakod {
+    font-size: 22px;
+    padding: 3px;
+  }
+  #salon #takim {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 7px;
+  }
+  #salon #takim > div {
+    display: flex;
+    height: 42px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  #takim canvas {
+    display: none;
+  }
+  #salon .pano > button:not(#ayril) {
+    margin-top: 9px;
+    min-height: 42px;
+  }
+  #salon #siralar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 7px;
+  }
+  #siralar canvas {
+    width: 22px;
+    height: 22px;
+  }
+  #siralar small {
+    font-size: 10px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .iskele {
+    top: calc(var(--ust) + 62px);
+  }
+  .iskele h1 {
+    width: min(68vw, 35vh);
+  }
+}

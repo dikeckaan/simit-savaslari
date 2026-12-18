@@ -28,6 +28,11 @@
   <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></symbol>
   <symbol id="i-bomba" viewBox="0 0 24 24"><circle cx="10" cy="14" r="7" fill="currentColor"/><path d="M14 8L17 5M17 2V3M21 4L20 5M21 9L20 8"/></symbol>
   <symbol id="i-dal" viewBox="0 0 24 24"><path d="M2 3L22 11L2 21L8 12Z" fill="currentColor"/><path d="M5 12H1"/></symbol>
+  <symbol id="i-oda" viewBox="0 0 24 24"><path d="M4 21V6L14 3V21M14 6H20V21M2 21H22M10 13H10.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8V16M8 12H16"/></symbol>
+  <symbol id="i-ruzgar" viewBox="0 0 24 24"><path d="M3 8H12a3 3 0 1 0-3-3M1 12H19a3 3 0 1 0-3-3M4 16H13a3 3 0 1 1-3 3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 15L16 3Q18 1 22 6L9 19L3 21ZM13 6L18 11"/></symbol>
+  <symbol id="i-filo" viewBox="0 0 32 28"><circle cx="16" cy="8" r="5"/><path d="M7 24Q7 15 16 15T25 24ZM6 5Q0 9 6 13M5 17Q2 18 2 23M26 5Q32 9 26 13M27 17Q30 18 30 23"/></symbol>
 </svg>
 <canvas id="c" aria-label="Oyun alanı"></canvas>
 <div id="safe" aria-hidden="true"></div>
@@ -36,22 +41,52 @@
   <button id="b-dur" class="yuvarlak" type="button" aria-label="Duraklat" hidden><svg><use href="#i-dur"/></svg></button>
 </div>
 <main id="menu">
-  <div class="lobi">
+  <button id="profil" aria-label="Oyuncu profili"><canvas width="110" height="110" id="portre"></canvas><span><b id="takma"></b><small id="zafer"></small></span><svg><use href="#i-edit"/></svg></button>
+  <nav><button id="skorlar" aria-label="Skorlar" class="yuvarlak"><svg><use href="#i-kupa"/></svg></button><button id="yardim" aria-label="Nasıl oynanır?" class="yuvarlak"><svg><use href="#i-yardim"/></svg></button></nav>
+  <div class="iskele">
     <h1><img src="baslik.svg" alt="Simit Savaşları"></h1>
-    <div class="secim">
-      <div class="mod" role="group" aria-label="Zorluk">
-        <button id="rahat" aria-pressed="true"><svg><use href="#i-tuy"/></svg>Rahat</button>
-        <button id="klasik" aria-pressed="false"><svg><use href="#i-yildirim"/></svg>Klasik</button>
+    <div class="rota">
+      <button id="hizli" class="ana"><svg><use href="#i-filo"/></svg><span>Hızlı Maç<small>Simit Kapmaca · 8 oyuncu</small></span><svg><use href="#i-play"/></svg></button>
+      <div class="odalar"><button id="kur"><svg><use href="#i-plus"/></svg>Oda kur</button><button id="katil"><svg><use href="#i-oda"/></svg>Kodla katıl</button></div>
+      <div class="solo"><div class="ayir">TEK OYUNCULU</div>
+        <div class="yatay"><div class="mod" role="group" aria-label="Zorluk">
+          <button id="rahat" aria-pressed="true">Rahat</button><button id="klasik" aria-pressed="false">Klasik</button>
+        </div><button id="basla" class="yan"><svg><use href="#i-tuy"/></svg>Havalan</button></div>
+        <p id="menu-rekor" hidden></p>
       </div>
-      <button id="basla" class="ana"><svg><use href="#i-play"/></svg>Havalan</button>
-      <div class="satir">
-        <button id="skorlar" class="yan"><svg><use href="#i-kupa"/></svg>Skorlar</button>
-        <button id="yardim" class="yan"><svg><use href="#i-yardim"/></svg>Nasıl oynanır?</button>
-      </div>
-      <p id="menu-rekor" hidden></p>
     </div>
   </div>
 </main>
+<section class="perde" id="salon" hidden>
+  <div class="pano">
+    <button id="ayril" class="yuvarlak" aria-label="Menüye dön"><svg><use href="#i-kapat"/></svg></button>
+    <div class="etiket" id="etiket">SİMİT KAPMACA</div>
+    <h2 id="baslik"></h2>
+    <p id="aciklama" role="status"></p>
+    <form id="kimlik" hidden>
+      <input id="isim" aria-label="Takma ad" required minlength="2" maxlength="16" autocomplete="off">
+      <p>Atkı rengin</p><div id="renk"></div>
+      <div id="istatistik"></div>
+      <button class="ana">Kaydet</button>
+    </form>
+    <form id="kodgir" hidden>
+      <input id="kod" aria-label="Oda kodu" required placeholder="000000" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off">
+      <button class="ana">Odaya katıl</button>
+    </form>
+    <button id="odakod" hidden></button>
+    <div id="takim"></div>
+    <div id="siralar"></div>
+    <button id="hazir" class="ana" hidden></button>
+    <button id="cik" class="yan" hidden>Menüye dön</button>
+  </div>
+</section>
+<div id="mac" hidden>
+  <div id="kronometre"><span id="sure"></span><small id="sira"></small></div>
+  <div id="ben"><img src="simge.svg" alt="Simit"><b id="adet"></b></div>
+  <button id="mac-cik" class="yuvarlak" aria-label="Maç menüsü"><svg><use href="#i-dur"/></svg></button>
+  <div id="komut"><button id="it"><svg><use href="#i-ruzgar"/></svg><span>Rüzgâr</span></button><button id="atla"><svg><use href="#i-dal"/></svg><span>Dalış</span></button></div>
+  <div id="duyuru"></div>
+</div>
 <div id="hud" hidden>
   <div id="durum"><div id="kalpler"></div><div id="haklar"></div></div>
   <div id="sayac"><strong id="puan"></strong><span id="dalga"></span></div>
@@ -69,7 +104,7 @@
     <h2 id="bilgi-baslik">Nasıl oynanır?</h2>
     <p id="amac"></p><div id="nasil"></div>
     <button class="ana oyna">Havalan</button>
-    <details id="gizlilik" hidden><summary>Gizlilik ve destek</summary><p>Oyun çevrimdışı çalışır. Skorlar ve tercihler cihazında kalır. Reklam, izleme ve hesap yoktur. Paylaşmayı seçersen skor metnini seçtiğin uygulamaya iletirsin. Verilerini silmek için uygulamayı ve verilerini kaldırabilirsin.</p><p>simitsavaslari@kaandikec.com</p></details>
+    <details id="gizlilik" hidden><summary>Gizlilik ve destek</summary><p>Tek oyunculu mod çevrimdışı çalışır. Çok oyunculu maçlarda takma adın, atkı rengin, hareketlerin ve puanın oyun sunucusuyla ve odadaki oyuncularla paylaşılır. Profil istatistiklerin cihazında kalır. Bağlantı için IP adresi ve geçici oturum bilgisi kullanılır. Odadaki veriler oda kapandığında oyun sunucusunun belleğinden silinir. Kötüye kullanımı oda kodu ve saatle birlikte bildirebilirsin. Reklam, izleme ve hesap yoktur. Paylaşmayı seçersen skor metnini seçtiğin uygulamaya iletirsin. Verilerini silmek için uygulamayı ve verilerini kaldırabilirsin.</p><p>simitsavaslari@kaandikec.com</p></details>
   </div>
 </section>
 <section id="lider" class="perde" hidden aria-labelledby="lider-baslik">
@@ -101,5 +136,7 @@
   </div>
 </section>
 <noscript>Bu oyun JavaScript ile çalışır.</noscript>
+<link rel="stylesheet" href="iskele.css">
+<script src="iskele.js"></script>
 <script src="oyun.js" type="module"></script>
 </body></html>

@@ -1,6 +1,8 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY package.json sunucu.js ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY sunucu.js odalar.js arena.js ./
 COPY public ./public
 RUN mkdir /veri && chown node:node /veri
 ENV NODE_ENV=production VERI=/veri PORT=8080

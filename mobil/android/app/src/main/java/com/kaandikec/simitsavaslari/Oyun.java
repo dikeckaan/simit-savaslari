@@ -28,7 +28,7 @@ public final class Oyun extends Activity {
         ayar.setDomStorageEnabled(true);
         ayar.setAllowContentAccess(false);
         ayar.setAllowFileAccess(false);
-        ayar.setBlockNetworkLoads(true);
+        ayar.setBlockNetworkLoads(false);
         oyun.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return true;

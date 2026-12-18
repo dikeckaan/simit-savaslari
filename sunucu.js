@@ -1,4 +1,4 @@
-// Simit Savaşları sunucusu: sabit dosyalar + skor tablosu. Dış bağımlılık yok.
+import { odalar } from './odalar.js';
 import http from 'node:http';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
@@ -8,7 +8,7 @@ const TIP = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', 
 const KOK = new URL('./public/', import.meta.url);
 const BASLIK = {
   'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY',
-  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://simit.kaandikec.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 };
 const KABA = /(amk|am[ıi]na|orospu|s[iı]kt[iı]r|s[iı]k[eiı]r|yarra|yarak|piç|göt|ibne|pezevenk|kahpe|gavat|fuck|nigg)/i;
@@ -78,6 +78,7 @@ export function sunucuKur({ db = ':memory:', simdi = Date.now } = {}) {
       r.writeHead(200, { ...h, 'content-length': f.v.length }); r.end(q.method === 'HEAD' ? undefined : f.v);
     } catch (x) { console.error(x); if (!r.headersSent) json(r, 500, { hata: 'Sunucu hatası.' }); else r.destroy(); }
   });
+  s.disconnectPlayers = odalar(s, adTemizle, sinir);
   s.requestTimeout = 15000; s.headersTimeout = 10000;
   s.on('close', () => { clearInterval(supur); d.close(); });
   return s;
@@ -87,5 +88,5 @@ if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:///').
   const v = process.env.VERI || './veri'; mkdirSync(v, { recursive: true });
   const s = sunucuKur({ db: v + '/skor.db' }), p = +(process.env.PORT || 8080);
   s.listen(p, process.env.ADRES || '0.0.0.0', () => console.log('Simit Savaşları :' + p));
-  for (const k of ['SIGTERM', 'SIGINT']) process.on(k, () => { s.close(() => process.exit(0)); s.closeAllConnections(); });
+  for (const k of ['SIGTERM', 'SIGINT']) process.on(k, () => { s.close(() => process.exit(0)); s.disconnectPlayers(); s.closeAllConnections(); });
 }

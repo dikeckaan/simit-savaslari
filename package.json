@@ -1,1 +1,1 @@
-{ "name": "simit-savaslari", "version": "1.0.1", "private": true, "type": "module", "engines": { "node": ">=24" }, "scripts": { "start": "node sunucu.js", "test": "node --test" } }
+{"name":"simit-savaslari","version":"2.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node sunucu.js","test":"node --test"},"dependencies":{"ws":"8.23.3"}}

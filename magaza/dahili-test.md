@@ -1,8 +1,10 @@
 # Simit Savaşları
 
-Sürüm 1.0.1 (2) · com.kaandikec.simitsavaslari · Türkçe · Aksiyon
+Sürüm 2.0.0 · com.kaandikec.simitsavaslari · Türkçe · Aksiyon
 
 ## Test açıklaması
+
+Yeni Simit Kapmaca modunda arkadaşınla aynı odaya katıl veya hızlı maç bul. 90 saniyede en fazla simidi topla. Dalışla rakibin simitlerini düşür, rüzgârla kalabalığı dağıt. Son 15 saniyede altın simitlerin peşine düş. Sonuç ekranından rövanş iste.
 
 İstanbul Boğazı’nda vapurun peşine takıl. Simitleri kargalardan önce kap, dalışla rakiplerini savuştur ve kendi rekorunu geç. Her dalgadan sonra bir güç seç. Beşinci dalgada seni Karga Kral bekliyor.
 
@@ -20,4 +22,4 @@ Bir sorunla karşılaşırsan cihaz modelini, işletim sistemi sürümünü ve h
 
 ## Dağıtım sınırı
 
-Yalnızca TestFlight dahili test ve Google Play dahili test. Üretim sürümü veya herkese açık beta oluşturma. Mobil paketler çevrimdışı çalışır. Uygulamada hesap, reklam, satın alma, analiz ve sunucuya skor aktarımı yoktur. Destek ve gizlilik metni oyunda Nasıl oynanır? bölümündedir. Web metninin kaynağı `public/gizlilik.html`. Canlı bağlantıyı forma girmeden önce yayın durumunu kontrol et.
+Yalnızca TestFlight dahili test ve Google Play dahili test. Üretim sürümü veya herkese açık beta oluşturma. Tek oyunculu mod çevrimdışı çalışır. Çok oyunculu modda takma ad, atkı rengi, hareket ve puan odada paylaşılır. Uygulamada üyelik, reklam, satın alma ve analiz yoktur. Destek ve gizlilik metni oyunda Nasıl oynanır? bölümündedir. Web metninin kaynağı `public/gizlilik.html`. Canlı bağlantıyı forma girmeden önce yayın durumunu kontrol et.

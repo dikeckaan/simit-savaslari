@@ -509,7 +509,7 @@ function girisBirak() {
   for (const b of basili.values()) b.classList.remove('basilan');
   basili.clear();
 }
-function girdi() {
+function girdi(actions=true) {
   let x = Number(!!(tus.KeyD || tus.ArrowRight)) - Number(!!(tus.KeyA || tus.ArrowLeft));
   let y = Number(!!(tus.KeyS || tus.ArrowDown)) - Number(!!(tus.KeyW || tus.ArrowUp));
   if (cubuk) { x = (cubuk.x - cubuk.ox) / 34; y = (cubuk.y - cubuk.oy) / 34; }
@@ -517,8 +517,9 @@ function girdi() {
   if (p && hyp(p.axes[0], p.axes[1]) > .2) { x = p.axes[0]; y = p.axes[1]; }
   const m = hyp(x, y);
   inp.x = m < .12 ? 0 : x / Math.max(m, 1); inp.y = m < .12 ? 0 : y / Math.max(m, 1);
-  if (p) {
+  if (p && actions) {
     const b = p.buttons.map(q => q.pressed), yeni = i => b[i] && !pedOnce[i];
+    if(st==="arena"){const d=yeni(0),w=yeni(1);pedOnce=b;if(d)iskele.act("dash");if(w)iskele.act("wind");return;}
     if (yeni(0)) dal(); if (yeni(1) || yeni(2)) bombala(); if (yeni(3)) ciglik(); if (yeni(9)) duraklat(); pedOnce = b;
   }
 }
@@ -541,10 +542,11 @@ function eylem(id, f) {
 eylem('b-dal', () => dal(undefined, undefined, kilit({x:0,y:0})));
 eylem('b-bomba', bombala); eylem('b-ciglik', ciglik);
 cv.onpointerdown = e => {
-  if (st !== 'play') return;
+  if (st !== 'play' && (st !== 'arena' || $('mac').hidden)) return;
   tut(e);
   if (e.pointerType === 'mouse') {
     dokun = false;
+    if(st==='arena')return iskele.act(e.button===2?'wind':'dash');
     if (e.button === 2) bombala(); else dal(e.clientX / S, e.clientY / S);
     return;
   }
@@ -571,6 +573,11 @@ addEventListener('keydown', e => {
   if (st === 'play' && /^(Arrow|Space)/.test(k)) e.preventDefault();
   tus[k] = true; if (e.repeat) return;
   if (k === 'KeyM') sesDegis();
+  if (st === 'arena' && !$('mac').hidden) {
+    if (/^(Arrow|Space)/.test(k)) e.preventDefault();
+    if(k==='Space'||k==='KeyJ')iskele.act('dash');
+    if(k==='KeyE'||k==='KeyK')iskele.act('wind');
+  }
   if (st === 'play') {
     if (k !== 'KeyM') dokun = false;
     if (k === 'Space' || k === 'KeyJ') dal(); else if (k === 'KeyK' || k === 'KeyX') bombala(); else if (k === 'KeyL' || k === 'KeyC' || k === 'KeyE') ciglik();
@@ -676,7 +683,7 @@ function kanat(w, r, u, o) {
   g.lineTo(-21, -h * .72); g.lineTo(-25, -h * .76); g.lineTo(-17, -h * .55); g.lineTo(-22, -h * .45); g.fill();
   g.restore();
 }
-function kus(x, y, a, yon, fl, s, c, gerg) {
+function kus(x, y, a, yon, fl, s, c, gerg, atki='#f33136') {
   const marti = c === KUS.marti;
   g.save(); g.translate(x, y); g.scale(yon * s * (gerg ? 1.16 : 1), s * (gerg ? .87 : 1)); g.rotate(a);
   g.strokeStyle = '#11203b'; g.lineWidth = 2.1; g.lineJoin = g.lineCap = 'round';
@@ -686,7 +693,7 @@ function kus(x, y, a, yon, fl, s, c, gerg) {
   g.fillStyle = c.b; g.beginPath(); g.ellipse(0, 0, 23, 13, 0, 0, TAU); g.fill(); g.stroke();
   if (marti) {
     const yy = Math.sin(fl * .6) * 5;
-    g.fillStyle = '#f33136'; g.beginPath(); g.moveTo(9, -14);
+    g.fillStyle = atki; g.beginPath(); g.moveTo(9, -14);
     g.bezierCurveTo(-14, -21, -27, -8 + yy, -40, -18 + yy); g.lineTo(-37, -9 + yy);
     g.quadraticCurveTo(-29, -4 + yy, 4, -7); g.lineTo(7, 9); g.lineTo(16, 8); g.closePath(); g.fill(); g.stroke();
   }
@@ -806,13 +813,14 @@ function gosterge() {
     if (afis.b) metin(afis.b, W / 2, SEA * .45 + z * .78, 19, '#fff', 'center', 800);
     g.globalAlpha = 1;
   }
-  if (dokun) {
-    g.save(); g.scale(1 / S, 1 / S);
+  if (dokun) joystick();
+}
+function joystick() {
+    g.save(); g.setTransform(dpr,0,0,dpr,0,0);
     const x = cubuk?.ox ?? (72 + saf.l), y = cubuk?.oy ?? (vh - 78 - saf.b);
     g.lineWidth = 2.5; g.fillStyle = '#0b234f68'; g.strokeStyle = '#fff9e6ae';
     g.beginPath(); g.arc(x, y, 45, 0, TAU); g.fill(); g.stroke();
     g.beginPath(); g.arc(cubuk?.x ?? x, cubuk?.y ?? y, 19, 0, TAU); g.fillStyle = '#fff9e6ac'; g.fill(); g.restore();
-  }
 }
 function oyuncuCiz() {
   if (!P.dead && P.dash <= 0) {
@@ -996,12 +1004,15 @@ function bilgiAc() {
   yazdir('amac', mod.yardim ? 'Simit hedefini tamamlayıp en az bir rakibi yen veya tüm rakipleri temizle. Her beşinci dalgada patronu devir!' : 'Tüm rakipleri yen. Her beşinci dalgada patronu devir!');
   const alan = $('nasil'); alan.replaceChildren();
   const ipuclari = [
+    ['Simit Kapmaca · 90 saniye','En yüksek puanı topla. Dalışla rakibinden iki simit düşür. Rüzgârla (E) rakiplerini uzaklaştır. Son 15 saniyede çıkan altın simitler üç puan! Eksik yerleri botlar doldurur.'],
+    ['Tek oyunculu', $('amac').textContent],
     ['Uçuş', dokun ? 'Ekranın herhangi bir yerinde parmağını sürükle.' : 'WASD, yön tuşları veya oyun kolunun sol çubuğuyla uç.'],
     ['Dalış', (dokun ? 'Hedefe dokun veya Dalış düğmesine bas.' : 'Fareyle hedefe tıkla, Boşluk tuşuna bas veya oyun kolunda A’ya bas.') + ' Dalarken hasar almazsın.'],
     ['Bomba' + (dokun ? '' : ' · K / sağ tık / B'), 'Altındaki rakiplere bomba bırak. Her simit bir bomba verir.'],
     ['Çığlık' + (dokun ? '' : ' · L / Y'), 'Dolduğunda rakiplere hasar verir ve mermileri temizler.'],
     ['Can', 'Her ' + mod.iyilesme + ' simitte veya altın simit yediğinde bir can kazanırsın.'],
   ];
+  yazdir('amac','Hızlı maç bul, özel oda kur veya tek başına havalan.');
   for (const [baslik, yazi] of ipuclari) {
     const p = document.createElement('p'), b = document.createElement('strong'); b.textContent = baslik; p.append(b, yazi); alan.append(p);
   }
@@ -1011,6 +1022,7 @@ function yerelMesaj(tip, veri = '') {
   window.SimitAndroid?.mesaj(tip, veri);
 }
 function geri() {
+  if(st==='arena')return iskele.back();
   if (st === 'play') duraklat();
   else if (st === 'dur') surdur();
   else if (st === 'up') return;
@@ -1033,15 +1045,24 @@ $('paylas').onclick = async () => {
 };
 function arkaPlan() { duraklat(); girisBirak(); A.c?.suspend().catch(() => {}); }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) arkaPlan(); else if (st === 'play') A.c?.resume().catch(() => {});
+  if (document.hidden) arkaPlan(); else if (st === 'play'||st==='arena') A.c?.resume().catch(() => {});
 });
 addEventListener('simit-dur', arkaPlan); addEventListener('simit-geri', geri);
 addEventListener('blur', () => { duraklat(); girisBirak(); }); addEventListener('resize', boyutla);
 addEventListener('orientationchange', () => { duraklat(); setTimeout(boyutla, 250); });
+const iskele=window.iskeleKur({$,depo,yerel,g,simg,kus,KUS,ses,sesAc,yerelMesaj,menuye,girisBirak,girdi,inp,joystick,
+  ekran(){if(st!=='arena'){sifirla();st='arena';tod=0;goster();}}
+});
 let son = 0;
 function kare(t) {
   requestAnimationFrame(kare);
   let dt = Math.min((t - son) / 1000, .05); son = t;
+  if(st==='arena' && !$('mac').hidden){
+    T+=dt;cam+=dt*20;
+    g.setTransform(S*dpr,0,0,S*dpr,0,0);
+    arkaplan();vapur();muzik();
+    iskele.draw({t,dpr,saf,touch:dokun,T});return;
+  }
   if (!(dt > 0) || st !== 'play') return;
   T += dt; sars *= Math.exp(-dt * 9); parla = Math.max(0, parla - dt * 1.6);
   if (dur > 0) dur -= dt;
@@ -1051,7 +1072,7 @@ function kare(t) {
   }
   muzik(); ciz();
 }
-boyutla(); sesDugme(); menuye(); requestAnimationFrame(kare);
+boyutla(); sesDugme(); menuye(); iskele.quickJoin(); requestAnimationFrame(kare);
 if (['127.0.0.1', 'localhost'].includes(location.hostname) && location.search === '?test=1') {
   window.__s = { oku: () => ({ st, dalga, skor, dalis:P.dalisAdet, hedef:!!kilit({x:0,y:0}), hp:P.hp, ch:P.ch, x:P.x, y:P.y, sure, yenen, oldurulen,
     rakip:E.map(e => e.t), patron:patron?.hp, bomba:P.bomba, mod:modAdi, dokun, cubuk:!!cubuk, W,H,S }) };

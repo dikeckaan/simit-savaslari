@@ -9,7 +9,7 @@ const oyun = oku('oyun.js').replace(/^import .* from '.\/denge.js';\n/, '');
 const denge = oku('denge.js').replace(/^export /gm, '');
 yaz('oyun.js', "'use strict';\n" + denge + '\n' + oyun);
 yaz('index.html', oku('index.html').replace('type="module"', 'defer'));
-for (const ad of ['stil.css', 'baslik.svg', 'simge.svg', 'bogaz.webp', 'dikey.webp', 'istanbul.webp',
+for (const ad of ['iskele.js','iskele.css','stil.css', 'baslik.svg', 'simge.svg', 'bogaz.webp', 'dikey.webp', 'istanbul.webp',
   'nunito-latin.woff2', 'nunito-latin-ext.woff2', 'Nunito-OFL.txt']) {
   copyFileSync(new URL(ad, web), new URL(ad, hedef));
 }
