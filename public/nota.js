@@ -356,7 +356,6 @@
     }
     if (drive && i % 4 === 2) noise(t, 0.078, 5800, 3700, 1.8, 0.155, out);
     if (drive && bar % 8 === 7 && i >= 12) tone(t, 225 - (i - 12) * 23, 70, 0.19, 0.32, 'sine', out);
-    if (i === 0 && bar % 8 === 0 && !close) noise(t, 0.81, 8500, 2600, 0.7, 0.24, out);
     if (intense && i % 2 === 1) string(chord - 12 + (i % 4 === 3 ? 7 : 0), 1.12, 0.106, 1030);
     if (id === 13 && i === 0 && bar % 4 === 0) noise(t, 0.88, 550, 110, 0.9, 0.38, out);
     const token = bars[o][i];
@@ -403,18 +402,9 @@
     const quiet = part === 'break',
       intro = part === 'intro';
     if (!quiet && kick.includes(i)) ton(t, 145, 49, 0.16, 0.6, 'sine', out);
-    const dry = id <= 4;
-    if (dry) {
-      // Gürültü örneği yerine kısa, alçak akortlu el davulu.
-      if (!quiet && (i === 4 || i === 12)) {
-        ton(t, 215, 96, 0.112, 0.24, 'sine', out);
-        ton(t, 312, 145, 0.044, 0.09, 'triangle', out, 610);
-      }
-    } else {
-      if (i % 4 === 2) hisirti(t, 0.04, 5200, 3300, 2, 0.25, out);
-      if (!quiet && (i === 4 || i === 12)) hisirti(t, 0.093, 1750, 950, 1, 0.29, out);
-      if (fast && i % 2) hisirti(t, 0.025, 6400, 3800, 3, 0.14, out);
-    }
+    if (i % 4 === 2) hisirti(t, 0.04, 5200, 3300, 2, 0.25, out);
+    if (!quiet && (i === 4 || i === 12)) hisirti(t, 0.093, 1750, 950, 1, 0.29, out);
+    if (fast && i % 2) hisirti(t, 0.025, 6400, 3800, 3, 0.14, out);
     if (beat.includes(i) && !quiet) {
       const f = hz(root - 24 + bass[o] + (i > 5 && i % 3 === 0 ? 12 : 0));
       ton(t, f, f, step * 1.8, 0.34, 'triangle', out, 680);
@@ -423,7 +413,7 @@
     if (oriental && [0, 3, 6, 10, 12, 15, 17].includes(i)) {
       const low = i === 0 || i === 12;
       ton(t, low ? 212 : 520, low ? 98 : 320, low ? 0.19 : 0.08, low ? 0.33 : 0.14, 'sine', out);
-      if (!dry && !low) hisirti(t, 0.045, 3400, 1240, 1, 0.23, out);
+      if (!low) hisirti(t, 0.045, 3400, 1240, 1, 0.23, out);
     }
     if (funk && [2, 7, 11, 14].includes(i)) {
       for (const n of [7, 10, 15]) {
@@ -432,7 +422,7 @@
       }
     }
     if (modern && bar % 4 === 3 && i >= len - 3) {
-      if (!dry) hisirti(t, 0.052, 2500, 1250, 1, 0.19, out);
+      hisirti(t, 0.052, 2500, 1250, 1, 0.19, out);
       ton(t, 265, 115, 0.095, 0.16, 'sine', out);
     }
     const n = bars[o][i];

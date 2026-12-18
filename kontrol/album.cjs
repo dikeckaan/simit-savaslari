@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 (async () => {
-  const dir = path.resolve('cikti/Bogaz-Sessions-Final');
+  const dir = path.resolve('cikti/Bogaz-Sessions-42');
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
   try {
