@@ -4,7 +4,7 @@ Sürüm 4.1.0 · com.kaandikec.simitsavaslari · Türkçe · Aksiyon
 
 ## Test açıklaması
 
-Uçuş Okulu, düello, dereceli, 3v3, haftalık kupa, ortak Karga Akını ve 16 kişilik Royale modlarını dene. İskelem bölümünde arkadaş ekle, sürü kur ve altı parçayı dinle.
+Uçuş Okulu, düello, dereceli, 3v3, haftalık kupa, ortak Karga Akını ve 16 kişilik Royale modlarını dene. İskelem bölümünde arkadaş ekle, sürü kur ve on parçayı dinle.
 
 Simit Kapmaca modunda arkadaşınla aynı odaya katıl veya hızlı maç bul. 90 saniyede en fazla simidi topla. Dalışla rakibin simitlerini düşür, rüzgârla kalabalığı dağıt. Son 15 saniyede altın simitlerin peşine düş. Sonuç ekranından rövanş iste.
 

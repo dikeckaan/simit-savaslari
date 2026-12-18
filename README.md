@@ -6,7 +6,7 @@ Vapur maç saatine göre haritada ilerler. Kamera kısa yön düzeltmelerini sü
 
 **Mod seç** menüsünden Uçuş Okulu, 1v1, 3v3, Dereceli, ortak Karga Akını, 16 kişilik Martı Royale veya Haftalık Kupa seçilebilir. Kodla özel odaya izleyici olarak da girilebilir. Dereceli iki farklı çevrimiçi profil bekler. Kazanan 22 puan alır, kaybeden 16 puan verir. Eşleşmeden sonra ayrılmak yenilgidir. Aylık sezon ve pazartesi yenilenen haftalık en iyi skor tablosu UTC kullanır. Diğer hızlı maçlarda boşluklar botlarla dolar. Kadıköy, Ortaköy, Kız Kulesi ve Gece Boğazı arka plan ve simit davranışını değiştirir.
 
-**İskelem** bölümünde profil, son sekiz maç, görev, rozetler, karşılıklı arkadaş listesi, sürüler, sıralama ve oyun içi susamla alınan kuş renkleri var. **Ses** sekmesinde altı Web Audio düzenlemesini dinleyebilir, otomatik seçimi açabilir, müzik ve efekt düzeylerini ayrı ayarlayabilir ve maç düğmelerinin tarafını değiştirebilirsin.
+**İskelem** bölümünde profil, son sekiz maç, görev, rozetler, karşılıklı arkadaş listesi, sürüler, sıralama ve oyun içi susamla alınan kuş renkleri var. **Ses** sekmesinde on Web Audio düzenlemesini dinleyebilir, otomatik seçimi açabilir, müzik ve efekt düzeylerini ayrı ayarlayabilir ve maç düğmelerinin tarafını değiştirebilirsin.
 
 Çevrimiçi kimlik cihazdaki rastgele anahtara bağlıdır. Cihazlar arası kurtarma yoktur. Profilini silmek için uygulamayı kaldırmadan önce İskelem bölümünde Profil sekmesini kullan. Sunucu anahtarın özetini ve profil verilerini kalıcı SQLite veritabanında saklar. Skor veritabanı ile aynı birimi yedekleyin.
 

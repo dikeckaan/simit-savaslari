@@ -91,6 +91,6 @@ public final class Oyun extends Activity {
     }
     @Override public void onBackPressed() { geri(); }
     @Override protected void onPause() { sinyal("simit-dur"); oyun.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); oyun.onResume(); }
+    @Override protected void onResume() { super.onResume(); oyun.onResume(); sinyal("simit-devam"); }
     @Override protected void onDestroy() { oyun.destroy(); super.onDestroy(); }
 }

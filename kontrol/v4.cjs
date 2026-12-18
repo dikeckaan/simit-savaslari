@@ -42,10 +42,14 @@ const { chromium } = require('playwright'),
     for (const t of [
       'Kadıköy Hicazı',
       'Köprü Funk',
-      'Kule Valsi',
+      'Kulede Hicaz',
       'Gece Ekspresi',
       'Karga Marşı',
-      'Yelken',
+      'Moda Groove',
+      'Tünel 03:00',
+      'Dokuz Sekiz',
+      'Kara Kanat',
+      'Son Vapur',
     ]) {
       const n = await p.evaluate(() => notes.length);
       await click(t);

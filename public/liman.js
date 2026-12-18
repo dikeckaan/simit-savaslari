@@ -1,13 +1,4 @@
 'use strict';
-Simit.tracks = [
-  'Otomatik',
-  'Kadıköy Hicazı',
-  'Köprü Funk',
-  'Kule Valsi',
-  'Gece Ekspresi',
-  'Karga Marşı',
-  'Yelken',
-];
 Simit.liman = ({ $, depo, panel, primary, leave, connect, url, name, sesAc }) => {
   const root = $('icerik'),
     { modes, maps, skins } = Simit;
@@ -20,7 +11,7 @@ Simit.liman = ({ $, depo, panel, primary, leave, connect, url, name, sesAc }) =>
     ws;
   depo.koy('pilot', auth);
   Object.assign(Simit, {
-    track: +depo.al('track') || 0,
+    track: Simit.score[+depo.al('track')] ? +depo.al('track') : 0,
     music: Number(depo.al('music') ?? 55),
     fx: Number(depo.al('fx') ?? 90),
     left: depo.al('left') === '1',

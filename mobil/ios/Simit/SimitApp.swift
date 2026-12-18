@@ -40,6 +40,8 @@ final class Oyun: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
         web.addSubview(kapak)
         NotificationCenter.default.addObserver(self, selector: #selector(duraklat),
             name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(uyandir),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
         ac()
     }
     override func viewDidLayoutSubviews() {
@@ -68,6 +70,9 @@ final class Oyun: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         let url = action.request.url
         decisionHandler(url?.isFileURL == true && url?.lastPathComponent == "index.html" ? .allow : .cancel)
+    }
+    @objc private func uyandir() {
+        web.evaluateJavaScript("window.dispatchEvent(new Event('simit-devam'))")
     }
     @objc private func duraklat() {
         web.evaluateJavaScript("window.dispatchEvent(new Event('simit-dur'))")

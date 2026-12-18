@@ -51,8 +51,12 @@ const A = { c: null, m: null, mz: null, nb: null, ac: depo.al('ses') !== '0', ne
 function sesAc() {
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return;
-  if (!A.c) {
+  if (!A.c || A.c.state==="closed") {
     A.c = new C();
+    A.stuck=false;A.son={};
+    A.c.onstatechange=()=>{
+      if(!document.hidden && !A.background && A.ac && ['suspended','interrupted'].includes(A.c.state)) uyandir();
+    };
     const k = A.c.createDynamicsCompressor(); k.connect(A.c.destination);
     A.m = A.c.createGain(); A.m.gain.value = A.ac ? .8 : 0; A.m.connect(k);
     A.mz = A.c.createGain(); A.mz.gain.value = .42; A.mz.connect(A.m); A.fx=A.c.createGain(); A.fx.connect(A.m); Simit.volume();
@@ -98,63 +102,35 @@ const SFX = {
   bos: t => ton(t, 180, 120, .08, .12),
 };
 function ses(k) {
-  if (!A.c || !A.ac || st === 'menu') return;
+  if (A.c?.state!=='running' || document.hidden || !A.ac || st === 'menu') return;
   const t = A.c.currentTime;
   if (t - (A.son[k] || 0) < .045) return;
   A.son[k] = t; SFX[k](t);
 }
-/* Hicaz dizisinde küçük bir oyun havası: darbuka + bas + klarnet */
-const EZGI = ['7.875.4.5.410...', '0.1.4.5.7.545...', '7.875.4.5.410...', '8754541.0.1.0...',
-  'c.a87.8.754.5.7.', '0.1.4.5.7.545...', 'c.a87.8.754.5.7.', '8754541.0.1.0...',
-  'c.c.dcac8.8.a87.', 'a.a.ca8a7.7.875.', '8.8.a8785.5.754.', '7.541.0.1.4.0...'];
-const KOK = [0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -4, -5];
-const hz = n => 440 * 2 ** ((n - 69) / 12);
-// Her satır bir ölçü. Noktalar sus, sayılar kök notaya göre yarım ses.
-const eserler = [
-  null,
-  [120,62,'square',EZGI,KOK,[0,8],[0,3,6,8,11,14]],
-  [108,60,'triangle',['0..37..5.3..a.7.','c..a..73..5.3...','5.7..ac..a7..3..','a.7.5..3..0...3.'],[0,-2,5,3],[0,6,10],[0,3,7,10,14]],
-  [84,65,'sine',['0.4.7.c..7..','9..7..4..2..','5.9.c.e..c..','7..4.2..0...'],[0,-3,5,-5],[0],[0,4,8]],
-  [132,57,'sawtooth',['0.7.c.7.3.7.c.7.','0.8.c.8.5.8.c.8.','3.7.a.7.3.7.f.7.','2.5.a.5.7..5..2.'],[0,-4,3,-2],[0,4,8,12],[2,6,10,14]],
-  [142,55,'square',['0..0.7..8.7.3.1.','0..37..8..c.8.7.','a.8.7..3.5.3..1.','7.7.8.7.3..1.0..'],[0,0,-2,1],[0,3,8,11,14],[0,2,4,6,8,10,12,14]],
-  [92,62,'triangle',['0...2.4.7...9...','c...9.7.4.......','2...4.7.9...c.9.','7.....4.2...0...'],[0,-3,5,7],[0,10],[0,6,10]]
-];
 Simit.volume=()=>{
   if(!A.c)return;
   A.mz.gain.setTargetAtTime(Simit.music*.0075,A.c.currentTime,.022);
   A.fx.gain.setTargetAtTime(Simit.fx/100,A.c.currentTime,.022);
 };
 function muzik(preview=0) {
-  if(!A.c||A.c.state!=='running'||!A.ac||(!preview&&st!=='play'&&st!=='arena'))return;
+  if(document.hidden||!A.c||A.c.state!=='running'||!A.ac||(!preview&&st!=='play'&&st!=='arena'))return;
   const arena=st==='arena', fast=!preview&&(arena?Simit.finale:!!patron);
-  const id=preview||Simit.track||(arena?({raid:5,school:6,ranked:4,royale:5,duel:2}[Simit.kind]||1+Simit.map):patron?5:[1,2,3,4,6][Math.max(0,dalga-1)%5]);
-  const [tempo,root,wave,bars,bass,kick,beat]=eserler[id]||eserler[1];
-  const c=A.c.currentTime,step=15/(tempo+(fast?12:0)),len=bars[0].length;
+  const rotation=[1,2,3,4,6,7,8,10];
+  const auto=arena?({raid:5,school:6,ranked:4,royale:9,duel:2,team:8,cup:10}[Simit.kind]||1+Simit.map)
+    :patron?(dalga%10===0?9:5):rotation[(Math.max(0,dalga-1)-Math.floor(dalga/5))%rotation.length];
+  const id=preview||Simit.track||auto;
+  const c=A.c.currentTime,step=15/(Simit.score[id][0]+(fast?12:0));
   if(A.song!==id){A.song=id;A.adim=0;A.next=c+.03}
   if(A.next<c)A.next=c+.035;
   while(A.next<c+.14){
-    const t=A.next,i=A.adim%len,bar=Math.floor(A.adim/len),o=bar%bars.length,out=A.mz;
-    if(kick.includes(i))ton(t,145,49,.16,id===6?.27:.6,'sine',out);
-    if(i%4===2)hisirti(t,.04,5200,3300,2,id===3||id===6?.09:.25,out);
-    if((i===4||i===12)&&id!==6)hisirti(t,.093,1750,950,1,.29,out);
-    if(fast&&i%2)hisirti(t,.025,6400,3800,3,.14,out);
-    if(beat.includes(i)){
-      const f=hz(root-24+bass[o]+(i>5&&i%3===0?12:0));
-      ton(t,f,f,step*1.8,.34,'triangle',out,680);
-    }
-    const n=bars[o][i];
-    if(n&&n!=='.'){
-      const f=hz(root+parseInt(n,16));
-      ton(t,f*(id===1?.97:1),f,step*(id===3?4:id===6?3:1.75),wave==='triangle'||wave==='sine'?.29:.16,wave,out,id===4?1150:1700);
-      if(id===3||id===6||bar%8>=4)ton(t+step*1.5,f*1.5,f*1.5,step*2,.066,'sine',out);
-    }
+    Simit.note(id,A.adim,A.next,step,ton,hisirti,A.mz,fast);
     A.adim++;A.next+=step;
   }
 }
 Simit.stopPreview=()=>{clearInterval(A.preview);clearTimeout(A.previewEnd)};
 Simit.preview=id=>{
   Simit.stopPreview();A.song=0;muzik(id);
-  A.preview=setInterval(()=>muzik(id),60);A.previewEnd=setTimeout(Simit.stopPreview,5500);
+  A.preview=setInterval(()=>muzik(id),60);A.previewEnd=setTimeout(Simit.stopPreview,16000);
 };
 /* ------------------------------------------------------------ durum */
 let st = 'menu', T = 0, cam = 0, tod = 0, dalga = 0, skor = 0, kombo = 0, komboT = 0, enKombo = 0;
@@ -1136,10 +1112,46 @@ $('paylas').onclick = async () => {
     else { await navigator.clipboard.writeText(text + ' ' + location.origin); yazdir('paylas', 'Kopyalandı'); }
   } catch (e) { if (e.name !== 'AbortError') yazdir('paylas','Tekrar dene'); }
 };
-function arkaPlan() { duraklat(); girisBirak(); A.c?.suspend().catch(() => {}); }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) arkaPlan(); else if (st === 'play'||st==='arena') A.c?.resume().catch(() => {});
-});
+function arkaPlan() {
+  duraklat(); girisBirak(); Simit.stopPreview();
+  clearTimeout(A.watch);
+  A.background=true;
+  if (A.c && A.c.state!=='closed') A.c.suspend().catch(()=>{});
+}
+function uyandir(gesture=false) {
+  if (document.hidden || !A.c) return;
+  A.background=false;
+  if (!A.ac) return;
+  if (A.c.state==='closed' || (gesture && A.stuck && A.c.currentTime<=A.stalledAt)) {
+    const old=A.c;
+    old.onstatechange=null;
+    if(old.state!=='closed') old.close().catch(()=>{});
+    A.c=null; A.son={}; A.stuck=false;
+    sesAc();
+    return;
+  }
+  const ctx=A.c, start=ctx.currentTime;
+  if (ctx.state!=='running') {
+    ctx.resume().then(()=>{
+      if(ctx===A.c && ctx.state==='running') A.next=ctx.currentTime+.025;
+    }).catch(()=>{});
+  }
+  // Some WebViews can report "running" while the audio clock stays frozen.
+  clearTimeout(A.watch);
+  A.watch=setTimeout(()=>{
+    if (ctx!==A.c || document.hidden || A.background) return;
+    A.stuck=ctx.currentTime<=start;
+    A.stalledAt=start;
+  },450);
+}
+function geriDon(){ uyandir(); }
+function sesDokunusu(){
+  if(A.c && (A.background || A.stuck || A.c.state!=='running'))uyandir(true);
+}
+document.addEventListener('visibilitychange',()=>document.hidden?arkaPlan():geriDon());
+addEventListener('pagehide',arkaPlan);
+for(const event of ['pageshow','focus','simit-devam'])addEventListener(event,geriDon);
+for(const event of ['pointerdown','touchend','keydown'])addEventListener(event,sesDokunusu,{capture:true,passive:true});
 addEventListener('simit-dur', arkaPlan); addEventListener('simit-geri', geri);
 addEventListener('blur', () => { duraklat(); girisBirak(); }); addEventListener('resize', boyutla);
 addEventListener('orientationchange', () => { duraklat(); setTimeout(boyutla, 250); });
