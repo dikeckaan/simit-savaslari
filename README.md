@@ -54,3 +54,5 @@ Settings → Secrets and variables → Actions altında gerekli depo sırları �
 - iOS için `ASC_KEY_ID`, `ASC_ISSUER_ID` ve `ASC_PRIVATE_KEY` (App Store Connect takım anahtarının çok satırlı p8 içeriği). Takımın imzalama ve TestFlight erişimi gerekir.
 
 Erişimi eksik platformda yalnızca derleme kontrolü yapılır. Başarılı bir derleme tek başına dağıtım anlamına gelmez. Yükleme adımları Google Play internal kanalını ve mevcut TestFlight dahili grubunu hedefler. Anahtarları Git’e eklemeyin.
+
+GitHub’ın macOS çalıştırıcısı iOS imzası için ayrıca `IOS_DIST_P12` (Base64 dağıtım sertifikası ve özel anahtarı), `IOS_DIST_PASSWORD` ve `IOS_DIST_PROFILE` (Base64 App Store profili) kullanır. Sertifikayı ve profili geçerlilik süreleri dolmadan birlikte yenileyin. Yerel Xcode projesi otomatik imzalamayı kullanmaya devam eder.
