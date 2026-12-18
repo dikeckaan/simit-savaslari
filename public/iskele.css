@@ -709,3 +709,150 @@
     width: min(68vw, 35vh);
   }
 }
+.rota .secim button,
+#icerik button,
+#takip {
+  background: linear-gradient(#245482, #12355b);
+  border: 2px solid #091f3c;
+  color: #fff;
+  box-shadow:
+    inset 0 2px #ffffff23,
+    0 2px #081d38;
+  min-height: 40px;
+  font:
+    900 15px Nunito,
+    sans-serif;
+  border-radius: 13px;
+  padding: 6px 10px;
+  margin: 0;
+}
+#icerik {
+  display: grid;
+  gap: 9px;
+  max-height: 52dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 3px 4px 7px;
+}
+#icerik:empty,
+#gorev:empty {
+  display: none;
+}
+#icerik .kartlar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#icerik .sekme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#icerik .sekme button {
+  flex: 1 1 28%;
+  padding: 4px;
+  font-size: 14px;
+}
+#icerik button[aria-pressed='true'] {
+  background: linear-gradient(#ffe884, #ffbb35);
+  color: #102848;
+}
+#icerik small {
+  display: block;
+  font:
+    800 12px Nunito,
+    sans-serif;
+}
+#icerik h3,
+#icerik p {
+  margin: 3px 0;
+  font-size: 15px;
+}
+#icerik .satir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #1670a31c;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+}
+.satir span {
+  flex: 1;
+  padding-left: 5px;
+  overflow-wrap: anywhere;
+}
+#icerik input {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  touch-action: auto;
+}
+#icerik input[type='range'] {
+  padding: 0;
+  height: 28px;
+  accent-color: #ed6431;
+}
+#komut.sol {
+  right: auto;
+  left: calc(var(--sol) + 17px);
+  flex-direction: row-reverse;
+}
+#gorev,
+#takip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#gorev {
+  bottom: calc(var(--alt) + 134px);
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #0a2649e8;
+  color: #fff3b5;
+  font:
+    900 14px Nunito,
+    sans-serif;
+}
+#takip {
+  bottom: calc(var(--alt) + 25px);
+  pointer-events: auto;
+}
+@media (orientation: landscape) {
+  #gorev {
+    bottom: calc(var(--alt) + 12px);
+  }
+  #takip {
+    bottom: calc(var(--alt) + 49px);
+  }
+}
+@media (max-height: 520px) {
+  #icerik {
+    max-height: 43dvh;
+  }
+  .rota .secim button {
+    min-height: 33px;
+    font-size: 13px;
+    padding: 2px;
+  }
+}
+#icerik .satir {
+  margin: 0;
+  background: #051c384a;
+}
+#icerik .kartlar button {
+  display: block;
+  line-height: 1.2;
+}
+#icerik button[aria-pressed='true'] small {
+  color: #263348;
+}
+#icerik input:not([type='range']) {
+  padding: 7px;
+  border-radius: 9px;
+  font-size: 16px;
+}

@@ -55,7 +55,7 @@ function sesAc() {
     A.c = new C();
     const k = A.c.createDynamicsCompressor(); k.connect(A.c.destination);
     A.m = A.c.createGain(); A.m.gain.value = A.ac ? .8 : 0; A.m.connect(k);
-    A.mz = A.c.createGain(); A.mz.gain.value = .42; A.mz.connect(A.m);
+    A.mz = A.c.createGain(); A.mz.gain.value = .42; A.mz.connect(A.m); A.fx=A.c.createGain(); A.fx.connect(A.m); Simit.volume();
     const n = A.c.sampleRate, b = A.nb = A.c.createBuffer(1, n, n), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = R() * 2 - 1;
     A.next = A.c.currentTime + .1;
@@ -70,7 +70,7 @@ function zarf(t, d, v, out) {
 function ton(t, f0, f1, d, v, tip, out, alcak) {
   const o = A.c.createOscillator(); o.type = tip || 'square';
   o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d);
-  let e = zarf(t, d, v, out || A.m);
+  let e = zarf(t, d, v, out || A.fx);
   if (alcak) { const f = A.c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = alcak; f.connect(e); e = f; }
   o.connect(e); o.start(t); o.stop(t + d + .02);
 }
@@ -78,7 +78,7 @@ function hisirti(t, d, f0, f1, q, v, out) {
   const s = A.c.createBufferSource(); s.buffer = A.nb; s.loop = true;
   const b = A.c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = q;
   b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + d);
-  s.connect(b); b.connect(zarf(t, d, v, out || A.m)); s.start(t, R() * .5); s.stop(t + d + .02);
+  s.connect(b); b.connect(zarf(t, d, v, out || A.fx)); s.start(t, R() * .5); s.stop(t + d + .02);
 }
 const SFX = {
   dalis: t => hisirti(t, .2, 700, 3600, 1.1, .5),
@@ -107,30 +107,55 @@ function ses(k) {
 const EZGI = ['7.875.4.5.410...', '0.1.4.5.7.545...', '7.875.4.5.410...', '8754541.0.1.0...',
   'c.a87.8.754.5.7.', '0.1.4.5.7.545...', 'c.a87.8.754.5.7.', '8754541.0.1.0...',
   'c.c.dcac8.8.a87.', 'a.a.ca8a7.7.875.', '8.8.a8785.5.754.', '7.541.0.1.4.0...'];
-const KOK = [0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -4, -5], PERDE = { a: 10, c: 12, d: 13 };
+const KOK = [0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -4, -5];
 const hz = n => 440 * 2 ** ((n - 69) / 12);
-function muzik() {
-  if (!A.c || A.c.state !== 'running' || !A.ac || st !== 'play') return;
-  const c = A.c.currentTime;
-  if (A.next < c) A.next = c + .05;
-  const sev = st === 'play' || st === 'up' ? (patron ? 2 : 1) : 0, adim = 60 / [100, 120, 136][sev] / 4;
-  while (A.next < c + .16) {
-    const t = A.next, i = A.adim % 16, o = (A.adim / 16 | 0) % EZGI.length, out = A.mz;
-    if (i === 0 || i === 8) { ton(t, 150, 52, .17, .75, 'sine', out); }
-    if (i === 2 || i === 6 || i === 12) hisirti(t, .06, 3300, 2500, 2, .55, out);
-    if (sev && (i === 4 || i === 10 || i === 13 || i === 15)) hisirti(t, .03, 4300, 3800, 3, .22, out);
-    if (sev === 2 && i % 4 === 0) ton(t, 120, 45, .1, .5, 'sine', out);
-    if ([0, 3, 6, 8, 11, 14].includes(i) && (sev || i % 8 === 0))
-      ton(t, hz(38 + KOK[o] + (i === 6 || i === 14 ? 12 : 0)), hz(38 + KOK[o] + (i === 6 || i === 14 ? 12 : 0)), .17, .34, 'sawtooth', out, 620);
-    const n = EZGI[o][i];
-    if (n !== '.' && (sev || o % 2 === 0)) {
-      const f = hz(62 + (PERDE[n] ?? +n));
-      ton(t, f * .97, f, adim * 1.7, sev ? .2 : .12, 'square', out, 1500);
+// Her satır bir ölçü. Noktalar sus, sayılar kök notaya göre yarım ses.
+const eserler = [
+  null,
+  [120,62,'square',EZGI,KOK,[0,8],[0,3,6,8,11,14]],
+  [108,60,'triangle',['0..37..5.3..a.7.','c..a..73..5.3...','5.7..ac..a7..3..','a.7.5..3..0...3.'],[0,-2,5,3],[0,6,10],[0,3,7,10,14]],
+  [84,65,'sine',['0.4.7.c..7..','9..7..4..2..','5.9.c.e..c..','7..4.2..0...'],[0,-3,5,-5],[0],[0,4,8]],
+  [132,57,'sawtooth',['0.7.c.7.3.7.c.7.','0.8.c.8.5.8.c.8.','3.7.a.7.3.7.f.7.','2.5.a.5.7..5..2.'],[0,-4,3,-2],[0,4,8,12],[2,6,10,14]],
+  [142,55,'square',['0..0.7..8.7.3.1.','0..37..8..c.8.7.','a.8.7..3.5.3..1.','7.7.8.7.3..1.0..'],[0,0,-2,1],[0,3,8,11,14],[0,2,4,6,8,10,12,14]],
+  [92,62,'triangle',['0...2.4.7...9...','c...9.7.4.......','2...4.7.9...c.9.','7.....4.2...0...'],[0,-3,5,7],[0,10],[0,6,10]]
+];
+Simit.volume=()=>{
+  if(!A.c)return;
+  A.mz.gain.setTargetAtTime(Simit.music*.0075,A.c.currentTime,.022);
+  A.fx.gain.setTargetAtTime(Simit.fx/100,A.c.currentTime,.022);
+};
+function muzik(preview=0) {
+  if(!A.c||A.c.state!=='running'||!A.ac||(!preview&&st!=='play'&&st!=='arena'))return;
+  const arena=st==='arena', fast=!preview&&(arena?Simit.finale:!!patron);
+  const id=preview||Simit.track||(arena?({raid:5,school:6,ranked:4,royale:5,duel:2}[Simit.kind]||1+Simit.map):patron?5:[1,2,3,4,6][Math.max(0,dalga-1)%5]);
+  const [tempo,root,wave,bars,bass,kick,beat]=eserler[id]||eserler[1];
+  const c=A.c.currentTime,step=15/(tempo+(fast?12:0)),len=bars[0].length;
+  if(A.song!==id){A.song=id;A.adim=0;A.next=c+.03}
+  if(A.next<c)A.next=c+.035;
+  while(A.next<c+.14){
+    const t=A.next,i=A.adim%len,bar=Math.floor(A.adim/len),o=bar%bars.length,out=A.mz;
+    if(kick.includes(i))ton(t,145,49,.16,id===6?.27:.6,'sine',out);
+    if(i%4===2)hisirti(t,.04,5200,3300,2,id===3||id===6?.09:.25,out);
+    if((i===4||i===12)&&id!==6)hisirti(t,.093,1750,950,1,.29,out);
+    if(fast&&i%2)hisirti(t,.025,6400,3800,3,.14,out);
+    if(beat.includes(i)){
+      const f=hz(root-24+bass[o]+(i>5&&i%3===0?12:0));
+      ton(t,f,f,step*1.8,.34,'triangle',out,680);
     }
-    A.adim++; A.next += adim;
+    const n=bars[o][i];
+    if(n&&n!=='.'){
+      const f=hz(root+parseInt(n,16));
+      ton(t,f*(id===1?.97:1),f,step*(id===3?4:id===6?3:1.75),wave==='triangle'||wave==='sine'?.29:.16,wave,out,id===4?1150:1700);
+      if(id===3||id===6||bar%8>=4)ton(t+step*1.5,f*1.5,f*1.5,step*2,.066,'sine',out);
+    }
+    A.adim++;A.next+=step;
   }
 }
-
+Simit.stopPreview=()=>{clearInterval(A.preview);clearTimeout(A.previewEnd)};
+Simit.preview=id=>{
+  Simit.stopPreview();A.song=0;muzik(id);
+  A.preview=setInterval(()=>muzik(id),60);A.previewEnd=setTimeout(Simit.stopPreview,5500);
+};
 /* ------------------------------------------------------------ durum */
 let st = 'menu', T = 0, cam = 0, tod = 0, dalga = 0, skor = 0, kombo = 0, komboT = 0, enKombo = 0;
 let sars = 0, dur = 0, agir = 0, parla = 0, kuyruk = [], dogT = 0, ara = 0, afis = null, patron = null;
@@ -512,7 +537,7 @@ function girisBirak() {
 function girdi(actions=true) {
   let x = Number(!!(tus.KeyD || tus.ArrowRight)) - Number(!!(tus.KeyA || tus.ArrowLeft));
   let y = Number(!!(tus.KeyS || tus.ArrowDown)) - Number(!!(tus.KeyW || tus.ArrowUp));
-  if (cubuk) { x = (cubuk.x - cubuk.ox) / 34; y = (cubuk.y - cubuk.oy) / 34; }
+  if (cubuk) { x = (cubuk.x - cubuk.ox) / (st==="arena"?28:34); y = (cubuk.y - cubuk.oy) / (st==="arena"?28:34); }
   const p = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean);
   if (p && hyp(p.axes[0], p.axes[1]) > .2) { x = p.axes[0]; y = p.axes[1]; }
   const m = hyp(x, y);
@@ -539,7 +564,7 @@ function eylem(id, f) {
   };
   b.onclick = e => { if (e.detail === 0 && st === 'play') f(); };
 }
-eylem('b-dal', () => dal(undefined, undefined, kilit({x:0,y:0})));
+eylem('b-dal', () => {girdi(false);dal()});
 eylem('b-bomba', bombala); eylem('b-ciglik', ciglik);
 cv.onpointerdown = e => {
   if (st !== 'play' && (st !== 'arena' || $('mac').hidden)) return;
@@ -559,7 +584,7 @@ cv.onpointermove = e => {
   cubuk.x = e.clientX; cubuk.y = e.clientY;
   const dx = cubuk.x - cubuk.ox, dy = cubuk.y - cubuk.oy, m = hyp(dx, dy);
   if (m > 6) cubuk.surukle = true;
-  if (m > 44) { cubuk.ox += dx * (1 - 44 / m); cubuk.oy += dy * (1 - 44 / m); }
+  const radius=st==="arena"?32:44; if (m > radius) { cubuk.ox += dx * (1 - radius / m); cubuk.oy += dy * (1 - radius / m); }
 };
 cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => {
   if (e.pointerId !== cubuk?.id) return;
@@ -817,14 +842,14 @@ function gosterge() {
 }
 function joystick() {
     g.save(); g.setTransform(dpr,0,0,dpr,0,0);
-    const x = cubuk?.ox ?? (72 + saf.l), y = cubuk?.oy ?? (vh - 78 - saf.b);
+    const x = cubuk?.ox ?? (st==="arena"&&Simit.left?vw-72-saf.r:72+saf.l), y = cubuk?.oy ?? (vh - 78 - saf.b);
     g.lineWidth = 2.5; g.fillStyle = '#0b234f68'; g.strokeStyle = '#fff9e6ae';
     g.beginPath(); g.arc(x, y, 45, 0, TAU); g.fill(); g.stroke();
     g.beginPath(); g.arc(cubuk?.x ?? x, cubuk?.y ?? y, 19, 0, TAU); g.fillStyle = '#fff9e6ac'; g.fill(); g.restore();
 }
 function oyuncuCiz() {
   if (!P.dead && P.dash <= 0) {
-    const e = P.ch > 0 && kilit(dokun ? {x:0,y:0} : inp);
+    const e = P.ch > 0 && kilit(inp);
     if (e) {
       g.save(); g.translate(e.x, e.y); g.lineCap = 'round';
       for (let i = 0; i < 4; i++) {
@@ -1058,7 +1083,7 @@ function kare(t) {
   requestAnimationFrame(kare);
   let dt = Math.min((t - son) / 1000, .05); son = t;
   if(st==='arena' && !$('mac').hidden){
-    T+=dt;cam+=dt*20;
+    T+=dt;tod=[0,3,1,2][Simit.map]||0;cam=1800+(Simit.pan||500)*1.4;
     g.setTransform(S*dpr,0,0,S*dpr,0,0);
     arkaplan();vapur();muzik();
     iskele.draw({t,dpr,saf,touch:dokun,T});return;

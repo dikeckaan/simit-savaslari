@@ -78,7 +78,7 @@ export function sunucuKur({ db = ':memory:', simdi = Date.now } = {}) {
       r.writeHead(200, { ...h, 'content-length': f.v.length }); r.end(q.method === 'HEAD' ? undefined : f.v);
     } catch (x) { console.error(x); if (!r.headersSent) json(r, 500, { hata: 'Sunucu hatası.' }); else r.destroy(); }
   });
-  s.disconnectPlayers = odalar(s, adTemizle, sinir);
+  s.disconnectPlayers = odalar(s, adTemizle, sinir, d);
   s.requestTimeout = 15000; s.headersTimeout = 10000;
   s.on('close', () => { clearInterval(supur); d.close(); });
   return s;

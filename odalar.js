@@ -1,12 +1,15 @@
+import { league } from './lig.js';
 import { WebSocketServer } from 'ws';
 import { randomBytes, randomInt } from 'node:crypto';
-import { bird, match, step, snapshot, CAP, HZ } from './arena.js';
+import { bird, match, results, step, snapshot, CAP, HZ } from './arena.js';
 
 const send = (ws, data) => {
   if (ws?.readyState === 1 && ws.bufferedAmount < 32768) ws.send(JSON.stringify(data));
 };
-const avatar = (p) => ({ id: p.id, name: p.name, color: p.color, bot: p.bot });
-export function odalar(server, clean, limit) {
+const avatar = (p) => ({ id: p.id, name: p.name, color: p.color, bot: p.bot, skin: p.skin });
+export function odalar(server, clean, limit, db) {
+  const lig = league(db, clean),
+    active = new Map();
   const wss = new WebSocketServer({ noServer: true, maxPayload: 768, perMessageDeflate: false });
   const rooms = new Map(),
     tokens = new Map();
@@ -15,12 +18,17 @@ export function odalar(server, clean, limit) {
     return [...r.members.values()];
   }
   function broadcast(r, data) {
-    for (const p of r.members.values()) send(p.ws, data);
+    for (const p of [...range(r), ...r.viewers.values()]) send(p.ws, data);
   }
   function info(r) {
     const roster = r.game ? r.game.birds.map(avatar) : range(r).map(avatar);
     broadcast(r, {
       type: 'room',
+      kind: r.kind,
+      map: r.map,
+      cap: r.cap,
+      results: r.results,
+      watch: r.viewers.size,
       code: r.code,
       quick: r.quick,
       phase: r.phase,
@@ -40,9 +48,25 @@ export function odalar(server, clean, limit) {
   function drop(p) {
     const r = p.room;
     tokens.delete(p.token);
+    if (p.id < 0) {
+      r.viewers.delete(p.id);
+      return info(r);
+    }
+    if (p.uid) active.delete(p.uid);
     r.members.delete(p.id);
-    if (r.game) r.game.birds[p.id].bot = true;
+    if (r.rated && r.game && r.phase !== 'end') {
+      lig.finish(p.uid, r.kind, { ...results(r.game)[p.id], place: 2 }, true, true);
+      r.forfeit = p.id;
+      r.phase = 'run';
+      r.game.done = true;
+    } else if (r.game) r.game.birds[p.id].bot = true;
+    if (r.rated && r.phase === 'wait') r.until = time() + 60000;
     if (!r.members.size) {
+      for (const v of r.viewers.values()) {
+        tokens.delete(v.token);
+        v.ws.player = null;
+        v.ws.close(4011, 'Oda kapandı');
+      }
       rooms.delete(r.code);
       return;
     }
@@ -53,26 +77,67 @@ export function odalar(server, clean, limit) {
     r.phase = 'count';
     r.until = time() + 3000;
     r.round++;
-    r.game = match(range(r).map((p) => bird(p.id, p.name, p.color, !p.ws)));
+    r.results = undefined;
+    r.game = match(
+      range(r).map((p) => ({ ...bird(p.id, p.name, p.color, !p.ws && !r.rated), skin: p.skin })),
+      r.kind,
+      r.map,
+    );
+    r.game.legacy = r.v === 2;
     info(r);
     broadcast(r, snapshot(r.game));
   }
   function join(ws, msg) {
-    if (msg.v !== 2) return ws.close(4001, 'Sürümü güncelle');
+    if (![2, 4].includes(msg.v)) return ws.close(4001, 'Sürümü güncelle');
     let p = tokens.get(msg.token);
     if (!p) {
       if (msg.token) return ws.close(4002, 'Oturum sona erdi');
       const name = clean(msg.name);
       if (!name) return ws.close(4003, 'Başka bir takma ad seç');
-      const quick = msg.mode === 'quick';
+      const user = msg.v === 4 ? lig.identify(msg.auth, name) : null;
+      if (msg.v === 4 && !user) return ws.close(4003, 'Geçersiz profil');
+      if (user && msg.mode === 'hub') {
+        if (msg.op === 'delete' && active.has(user.id)) return ws.close(4003, 'Önce maçtan ayrıl');
+        send(
+          ws,
+          lig.hub(user.id, msg, (id) => {
+            const q = active.get(id);
+            return q?.ws && !q.room.quick && q.room.phase === 'wait' ? q.room.code : '';
+          }),
+        );
+        return ws.close(1000);
+      }
+      const quick = msg.mode === 'quick',
+        watch = msg.mode === 'watch' && user;
+      if (user && !watch && active.has(user.id)) return ws.close(4003, 'Önce açık maçından ayrıl');
+      const kind =
+        msg.v === 4 && typeof msg.kind === 'string' && Object.hasOwn(Simit.modes, msg.kind)
+          ? msg.kind
+          : 'classic';
+      const rated = kind === 'ranked',
+        cap = Simit.modes[kind][1],
+        map =
+          Number.isInteger(msg.map) && Simit.maps[msg.map] && msg.v === 4 && !rated && kind !== 'cup'
+            ? msg.map
+            : 0;
+      if (msg.mode === 'create' && ['ranked', 'cup', 'school'].includes(kind))
+        return ws.close(4003, 'Hızlı maç seç');
       let r = quick
-        ? [...rooms.values()].find((r) => r.quick && r.phase === 'wait' && r.members.size < CAP)
+        ? [...rooms.values()].find(
+            (r) =>
+              r.quick &&
+              r.phase === 'wait' &&
+              r.v === msg.v &&
+              r.kind === kind &&
+              r.map === map &&
+              r.members.size < cap,
+          )
         : null;
-      if (msg.mode === 'join') {
+      if (msg.mode === 'join' || watch) {
         r = rooms.get(msg.code);
-        if (!r || r.quick) return ws.close(4004, 'Oda bulunamadı');
-        if (r.phase !== 'wait') return ws.close(4005, 'Maç başlamış');
-        if (r.members.size >= CAP) return ws.close(4006, 'Oda dolu');
+        if (!r || r.quick || r.v !== msg.v) return ws.close(4004, 'Oda bulunamadı');
+        if (!watch && r.phase !== 'wait') return ws.close(4005, 'Maç başlamış');
+        if (watch ? r.viewers.size >= 16 : r.members.size >= r.cap) return ws.close(4006, 'Oda dolu');
       }
       if (!r) {
         if (!quick && msg.mode !== 'create') return ws.close(4007);
@@ -84,26 +149,36 @@ export function odalar(server, clean, limit) {
         r = {
           code,
           quick,
+          kind,
+          cap,
+          map,
+          rated,
+          v: msg.v,
+          viewers: new Map(),
           phase: 'wait',
           members: new Map(),
           host: 0,
           round: 0,
-          until: time() + (quick ? 11000 : 600000),
+          until: time() + (quick ? (rated ? 60000 : kind === 'school' ? 0 : 6500) : 600000),
         };
         rooms.set(code, r);
       }
-      let id = 0;
+      let id = watch ? -1 : 0;
+      while (r.viewers.has(id)) id--;
       while (r.members.has(id)) id++;
       p = {
         id,
         name,
+        uid: user?.id,
+        skin: user?.skin,
         color: Number.isInteger(msg.color) && msg.color >= 0 && msg.color < CAP ? msg.color : id,
         room: r,
         token: randomBytes(24).toString('base64url'),
       };
-      r.members.set(id, p);
+      (watch ? r.viewers : r.members).set(id, p);
+      if (user && !watch) active.set(user.id, p);
       tokens.set(p.token, p);
-      if (quick && r.members.size === CAP) r.until = Math.min(r.until, time() + 1000);
+      if (quick && r.members.size === cap) r.until = Math.min(r.until, time() + 1000);
     }
     if (p.ws) {
       p.ws.player = null;
@@ -112,7 +187,7 @@ export function odalar(server, clean, limit) {
     p.ws = ws;
     ws.player = p;
     const r = p.room;
-    if (r.game) r.game.birds[p.id].bot = false;
+    if (r.game && p.id >= 0) r.game.birds[p.id].bot = false;
     send(ws, { type: 'seat', id: p.id, token: p.token });
     info(r);
     if (r.game) send(ws, snapshot(r.game));
@@ -165,8 +240,9 @@ export function odalar(server, clean, limit) {
         drop(p);
         return ws.close();
       }
+      if (p.id < 0) return;
       if (r.phase === 'wait' && !r.quick && r.host === p.id && msg.type === 'start') start(r);
-      if (r.phase === 'end' && msg.type === 'again' && !p.vote) {
+      if (!r.rated && r.phase === 'end' && msg.type === 'again' && !p.vote) {
         p.vote = true;
         if (!r.replay) r.replay = time() + 9000;
         info(r);
@@ -191,6 +267,7 @@ export function odalar(server, clean, limit) {
       clearTimeout(idle);
       const p = ws.player;
       if (!p) return;
+      if (p.id < 0) return drop(p);
       p.ws = null;
       p.expire = time() + 15000;
       if (p.room.game) p.room.game.birds[p.id].input = {};
@@ -214,11 +291,23 @@ export function odalar(server, clean, limit) {
       if (r.phase === 'run') {
         const m = r.game;
         for (const p of r.members.values()) if (now - p.moved > 450) m.birds[p.id].input = {};
-        const goal = Math.min(HZ * 90, Math.floor(((now - r.until) * HZ) / 1000));
+        const goal = Math.min(m.max, Math.floor(((now - r.until) * HZ) / 1000));
         const prev = m.tick;
-        while (m.tick < goal && m.tick - prev < 6) step(m);
-        if (prev >> 1 !== m.tick >> 1) broadcast(r, snapshot(m));
-        if (m.tick === 90 * HZ) {
+        while (!m.done && m.tick < goal && m.tick - prev < 6) step(m);
+        if (m.done || prev >> 1 !== m.tick >> 1) broadcast(r, snapshot(m));
+        if (m.done) {
+          r.results = results(m);
+          for (const row of r.results) {
+            if (r.forfeit != null) row.place = row.id === r.forfeit ? 2 : 1;
+            row.tie =
+              row.place === 1 &&
+              r.results.filter((x) => x.place === 1).length > 1 &&
+              !['team', 'raid'].includes(r.kind) &&
+              r.forfeit == null;
+            if (r.kind === 'team') row.tie = r.results[0].team === r.results[1].team;
+            const q = r.members.get(row.id);
+            if (q?.uid) row.reward = lig.finish(q.uid, r.kind, row, r.quick);
+          }
           r.phase = 'end';
           r.until = now + 60000;
           info(r);
@@ -243,7 +332,8 @@ export function odalar(server, clean, limit) {
         }
       }
       if (now >= r.until) {
-        if (r.phase === 'wait' && r.quick) start(r);
+        if (r.phase === 'wait' && r.quick && (!r.rated || range(r).filter((p) => p.ws).length === 2))
+          start(r);
         else if (r.phase === 'count') {
           r.phase = 'run';
           info(r);
@@ -251,7 +341,7 @@ export function odalar(server, clean, limit) {
           for (const p of r.members.values()) {
             if (p.ws) {
               p.ws.player = null;
-              p.ws.close(4011, 'Oda kapandı');
+              p.ws.close(4011, r.rated && r.phase === 'wait' ? 'Rakip bulunamadı' : 'Oda kapandı');
             }
             drop(p);
           }

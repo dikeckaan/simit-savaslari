@@ -1,14 +1,24 @@
-# Simit Savaşları 2.0
+# Simit Savaşları 4.0
+
+## Yeni rotalar
+
+**Mod seç** menüsünden Uçuş Okulu, 1v1, 3v3, Dereceli, ortak Karga Akını, 16 kişilik Martı Royale veya Haftalık Kupa seçilebilir. Kodla özel odaya izleyici olarak da girilebilir. Dereceli iki farklı çevrimiçi profil bekler. Kazanan 22 puan alır, kaybeden 16 puan verir. Eşleşmeden sonra ayrılmak yenilgidir. Aylık sezon ve pazartesi yenilenen haftalık en iyi skor tablosu UTC kullanır. Diğer hızlı maçlarda boşluklar botlarla dolar. Kadıköy, Ortaköy, Kız Kulesi ve Gece Boğazı arka plan ve simit davranışını değiştirir.
+
+**İskelem** bölümünde profil, son sekiz maç, görev, rozetler, karşılıklı arkadaş listesi, sürüler, sıralama ve oyun içi susamla alınan kuş renkleri var. **Ses** sekmesinde altı Web Audio düzenlemesini dinleyebilir, otomatik seçimi açabilir, müzik ve efekt düzeylerini ayrı ayarlayabilir ve maç düğmelerinin tarafını değiştirebilirsin.
+
+Çevrimiçi kimlik cihazdaki rastgele anahtara bağlıdır. Cihazlar arası kurtarma yoktur. Profilini silmek için uygulamayı kaldırmadan önce İskelem bölümünde Profil sekmesini kullan. Sunucu anahtarın özetini ve profil verilerini kalıcı SQLite veritabanında saklar. Skor veritabanı ile aynı birimi yedekleyin.
+
+`node kontrol/yon.cjs` portre hareketini, `node kontrol/v4.cjs` modları ve ses üretimini sınar. Ayrıntılar [test notlarında](kontrol/v4.md).
 
 ## Simit Kapmaca
 
-**Hızlı Maç** 11 saniye içinde diğer oyuncuları bulur. **Oda kur** ile altı haneli özel kod oluşturulur. Koda dokunup davet paylaşabilir, **Kodla katıl** ile arkadaşının odasına girebilirsin. Kurucu başlattığında boş yerler botlara gider. Sekiz martı 90 saniyede en çok puanı toplamaya çalışır. Son 15 saniyede altın simit üç puandır.
+**Hızlı Maç** 7 saniye içinde diğer oyuncuları bulur. **Oda kur** ile altı haneli özel kod oluşturulur. Koda dokunup davet paylaşabilir, **Kodla katıl** ile arkadaşının odasına girebilirsin. Kurucu başlattığında boş yerler botlara gider. Sekiz martı 90 saniyede en çok puanı toplamaya çalışır. Son 15 saniyede altın simit üç puandır.
 
 Sürükle veya WASD ile yön ver. Dalış (Boşluk, sol tık veya A) rakibe çarpınca en çok iki simit düşürür. Rüzgâr (E, sağ tık veya B) yakındaki rakipleri iter. Maç menüsü süreyi durdurmaz. Rövanşa katılanlar 9 saniye sonra veya herkes hazır olduğunda tekrar oynar. Takma ad, atkı ve maç istatistikleri cihazda tutulur.
 
-Tek Node süreci, ws (MIT) ile /arena üzerinden protokol 2 kullanır. Sunucu 30 Hz fizik ve 15 Hz görüntü güncellemesi çalıştırır. Geçici koltuk anahtarıyla 15 saniye yeniden bağlanma süresi vardır. Sunucu yeniden başlatılırsa maçlar kapanır. Tek kopya çalıştırın ve ters vekilde WebSocket yükseltmesine izin verin. Mobil istemciler wss://simit.kaandikec.com/arena adresine bağlanır.
+Tek Node süreci, ws (MIT) ile /arena üzerinden protokol 4 kullanır. Önceki sürümün protokol 2 istemcileri ayrı odalara alınır. Sunucu 30 Hz fizik ve 15 Hz görüntü güncellemesi çalıştırır. Geçici koltuk anahtarıyla 15 saniye yeniden bağlanma süresi vardır. Sunucu yeniden başlatılırsa maçlar kapanır. Tek kopya çalıştırın ve ters vekilde WebSocket yükseltmesine izin verin. Mobil istemciler wss://simit.kaandikec.com/arena adresine bağlanır.
 
-120 oda, 600 bağlantı, IP başına dakikada 50 bağlantı ve 768 bayt ileti sınırı vardır. Hız sınırlaması için güvenilir proxy istemci IP başlığını kendisi yazmalıdır. Profil yereldir, kimlik doğrulaması yapmaz. Takma ad filtresi sınırlıdır. Sohbet yoktur. Kötüye kullanımı destek adresine bildirin. Ek ücretli hizmet kurulmaz, sunucu ve trafik kullanımı oyuncu sayısıyla artar.
+120 oda, 600 bağlantı, IP başına dakikada 50 bağlantı ve 768 bayt ileti sınırı vardır. Hız sınırlaması için güvenilir proxy istemci IP başlığını kendisi yazmalıdır. Profil gerçek kişi doğrulaması yapmaz. Takma ad filtresi sınırlıdır. Sohbet yoktur. Kötüye kullanımı destek adresine bildirin. Ek ücretli hizmet kurulmaz, sunucu ve trafik kullanımı oyuncu sayısıyla artar.
 
 ## Tek oyunculu
 

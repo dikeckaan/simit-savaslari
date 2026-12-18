@@ -83,8 +83,18 @@ window.iskeleKur = function ({
   const send = (data) => {
     if (ws?.readyState === 1 && ws.bufferedAmount < 8192) ws.send(JSON.stringify(data));
   };
+  const url = yerel
+    ? 'wss://simit.kaandikec.com/arena'
+    : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/arena';
+
+  let focus = 0;
+  const hub = Simit.liman({ $, depo, panel, primary, leave, connect, url, name: () => name, sesAc });
+  $('takip').onclick = () => {
+    focus = (focus + 1) % frame.b.length;
+  };
   function panel(title, sub = '', tag = 'SİMİT KAPMACA') {
     girisBirak();
+    hub.reset();
     ekran();
     $('salon').hidden = false;
     $('mac').hidden = true;
@@ -112,6 +122,7 @@ window.iskeleKur = function ({
     view = '';
   }
   function leave() {
+    hub.reset();
     stop();
     $('salon').hidden = $('mac').hidden = true;
     profile();
@@ -184,15 +195,12 @@ window.iskeleKur = function ({
     dial();
   }
   function dial() {
-    const url = yerel
-      ? 'wss://simit.kaandikec.com/arena'
-      : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/arena';
     const socket = (ws = new WebSocket(url));
     const deadline = setTimeout(() => {
       if (socket === ws && !room) socket.close();
     }, 8500);
     socket.onopen = () => {
-      if (ws === socket) send({ v: 2, mode, code, token, name, color });
+      if (ws === socket) send({ v: 4, ...hub.info(), mode, code, token, name, color });
     };
     socket.onmessage = (e) => {
       if (ws !== socket) return;
@@ -201,6 +209,7 @@ window.iskeleKur = function ({
         clearTimeout(deadline);
         token = d.token;
         seat = d.id;
+        focus = Math.max(0, seat);
         attempt = 0;
       }
       if (d.type === 'room') {
@@ -210,6 +219,8 @@ window.iskeleKur = function ({
           round = d.round;
         }
         room = d;
+        Simit.map = d.map;
+        Simit.kind = d.kind;
         update();
       }
       if (d.type === 'frame') {
@@ -226,6 +237,7 @@ window.iskeleKur = function ({
               label: delta ? (delta > 0 ? '+' : '') + delta : 'İSABET!',
               bad: delta < 0,
             };
+          if (b[13] > old[13] || b[14] > old[14] || b[12] > old[12] || d.task > prev.task) ses('simit');
           if (b[3] > old[3]) ses(b[3] - old[3] >= 3 ? 'altin' : 'simit');
           if (b[7] > old[7]) {
             ses('aci');
@@ -290,11 +302,17 @@ window.iskeleKur = function ({
       if (changed)
         panel(
           d.quick ? 'Rakip aranıyor' : 'Özel oda',
-          d.quick
-            ? '90 saniyede en çok simidi kap. Dalışla rakibine çarp, düşen simitleri topla!'
-            : 'Davet için koda dokun. Boş yerleri botlar doldurur.',
+          d.quick ? Simit.modes[d.kind][3] : 'Davet için koda dokun. Boş yerleri botlar doldurur.',
         );
-      text('etiket', 'SİMİT KAPMACA  ·  ' + d.online.length + ' / 8');
+      text(
+        'etiket',
+        Simit.modes[d.kind][0] +
+          ' · ' +
+          d.online.length +
+          ' / ' +
+          d.cap +
+          (d.watch ? ' · ' + d.watch + ' izleyici' : ''),
+      );
       $('odakod').hidden = d.quick;
       text('odakod', d.code);
       $('takim').replaceChildren(
@@ -305,42 +323,94 @@ window.iskeleKur = function ({
           ),
         ),
       );
-      for (let i = d.roster.length; i < 8; i++) {
+      for (let i = d.roster.length; i < d.cap; i++) {
         const box = document.createElement('div');
         box.className = 'bos';
         box.textContent = 'Bekleniyor';
         $('takim').append(box);
       }
-      if (d.quick) primary('Başlıyor · ' + d.left + ' sn', null);
+      if (d.quick)
+        primary(
+          (d.kind === 'ranked' && d.online.length < 2 ? 'Rakip bekleniyor · ' : 'Başlıyor · ') +
+            d.left +
+            ' sn',
+          null,
+        );
       else if (own) primary('Maçı başlat', () => send({ type: 'start' }));
       else primary('Kurucu bekleniyor', null);
     } else if (phase === 'end') {
       if (!frame) return;
-      const sorted = [...d.roster].sort((a, b) => frame.b[b.id][3] - frame.b[a.id][3]);
+      const sorted = [...d.roster].sort((a, b) => d.results[a.id].place - d.results[b.id].place);
       const me = frame.b[seat],
-        place = 1 + frame.b.filter((b) => b[3] > me[3]).length;
-      if (scored !== round) {
+        r = d.results[seat],
+        reward = r?.reward;
+      if (me && scored !== round) {
         scored = round;
         paused = false;
-        stats = [stats[0] + 1, stats[1] + Number(place === 1), stats[2] + me[10], Math.max(stats[3], me[3])];
-        ['maclar', 'birinci', 'toplam', 'rekorum'].forEach((k, i) => depo.koy(k, stats[i]));
-        profile();
+        if (d.kind !== 'school') {
+          stats = [
+            stats[0] + 1,
+            stats[1] + Number(r.place === 1 && !r.tie),
+            stats[2] + me[10],
+            Math.max(stats[3], me[3]),
+          ];
+          ['maclar', 'birinci', 'toplam', 'rekorum'].forEach((k, i) => depo.koy(k, stats[i]));
+          profile();
+        }
         ses('kart');
       }
+      const title = !me
+        ? 'Maç bitti'
+        : r.tie
+          ? 'Berabere!'
+          : d.kind === 'school'
+            ? r.place === 1
+              ? 'Uçuş tamam!'
+              : 'Tekrar dene'
+            : d.kind === 'raid'
+              ? r.place === 1
+                ? 'Kargayı yendiniz!'
+                : 'Karga kaçtı'
+              : r.place === 1
+                ? 'Kazandın!'
+                : r.place + '. oldun!';
       panel(
-        place === 1 ? 'İskelenin kralısın!' : place + '. oldun!',
-        me[3] + ' puan  ·  ' + me[10] + ' simit  ·  ' + me[9] + ' isabet',
+        title,
+        me
+          ? me[10] +
+              ' simit · ' +
+              me[9] +
+              ' isabet' +
+              (reward
+                ? ' · +' +
+                  reward.xp +
+                  ' XP · +' +
+                  reward.coins +
+                  ' susam' +
+                  (reward.pts ? ' · ' + reward.pts + ' LP' : '')
+                : '')
+          : '',
         'MAÇ SONU',
       );
       for (const p of sorted) {
-        const score = frame.b[p.id][3];
+        const a = d.results[p.id];
         $('siralar').append(
           line(
             p,
-            (p.bot ? 'BOT  ·  ' : '') + score + ' puan',
-            1 + frame.b.filter((b) => b[3] > score).length,
+            (p.bot ? 'BOT · ' : '') +
+              (d.kind === 'team'
+                ? (p.id % 2 ? 'Kırmızı ' : 'Mavi ') + a.team
+                : ['duel', 'ranked', 'raid'].includes(d.kind)
+                  ? a.hits + ' isabet · ' + a.score
+                  : a.score + ' puan'),
+            a.place,
           ),
         );
+      }
+      if (!me || d.kind === 'ranked') {
+        primary(me ? 'Yeni maç' : 'Menüye dön', me ? () => connect('quick') : leave);
+        $('cik').hidden = !me;
+        return;
       }
       const voted = d.votes.includes(seat);
       primary(
@@ -352,7 +422,7 @@ window.iskeleKur = function ({
       $('salon').hidden = true;
       $('mac').hidden = false;
       if (changed) {
-        girisBirak();
+        if (phase === 'count') girisBirak();
         document.activeElement?.blur();
       }
       if (phase === 'count') text('duyuru', d.left || 'Uç!');
@@ -367,13 +437,20 @@ window.iskeleKur = function ({
       return;
     }
     paused = true;
-    panel('Maç devam ediyor', 'Ayrılırsan yerini bir bot alır.');
+    panel(
+      'Maç devam ediyor',
+      seat < 0
+        ? 'İzlemeyi bırakabilirsin.'
+        : room.kind === 'ranked'
+          ? 'Ayrılmak yenilgi sayılır.'
+          : 'Ayrılırsan yerini bir bot alır.',
+    );
     primary('Uçuşa dön', back);
     $('cik').hidden = false;
   }
   $('mac-cik').onclick = back;
   function act(key) {
-    if (room?.phase !== 'run' || paused) return;
+    if (seat < 0 || room?.phase !== 'run' || paused) return;
     girdi(false);
     send({ type: 'move', x: inp.x, y: inp.y, [key]: true });
   }
@@ -392,17 +469,49 @@ window.iskeleKur = function ({
   const limits = (v, a, b) => Math.max(a, Math.min(v, b));
   function draw({ t, dpr, saf, touch, T }) {
     if (!room || !frame || paused || !['run', 'count'].includes(room.phase)) return;
-    girdi(true);
-    if (t - lastMove > 49) {
+    const watching = seat < 0 || !!frame.b[seat][15],
+      kind = room.kind,
+      width = kind === 'royale' ? 1800 : 1000;
+    if (!watching) focus = seat;
+    else for (let i = 0; i < room.cap && frame.b[focus][15]; i++) focus = (focus + 1) % room.cap;
+    $('takip').hidden = !watching;
+    $('komut').hidden = watching;
+    if (!watching) girdi(true);
+    if (!watching && t - lastMove > 38) {
       lastMove = t;
       send({ type: 'move', x: inp.x, y: inp.y });
     }
-    const me = frame.b[seat],
-      seconds = Math.max(0, 90 - Math.floor(frame.t / 30));
+    const me = frame.b[focus],
+      seconds = Math.max(0, Simit.modes[kind][2] - Math.floor(frame.t / 30));
+    Simit.finale = seconds <= 15;
+    Simit.pan = me[0];
     text('sure', Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
-    text('adet', me[3]);
-    text('sira', 1 + frame.b.filter((b) => b[3] > me[3]).length + '. / 8');
-    if (room.phase === 'run') text('duyuru', frame.t < 24 ? 'Uç!' : seconds === 15 ? 'Altın simit ×3' : '');
+    text('adet', kind === 'team' ? me[12] : me[3]);
+    let rank = 1 + frame.b.filter((b) => b[3] > me[3]).length + '. / ' + room.cap;
+    let cue = me[14] ? 'Kalkan hazır' : me[13] ? 'Hız arttı' : '';
+    if (kind === 'team') {
+      const sums = [0, 0];
+      frame.b.forEach((b, i) => (sums[i % 2] += b[3]));
+      rank = '🔵 ' + sums[0] + ' – ' + sums[1] + ' 🔴';
+      cue = me[12] ? (focus % 2 ? 'Kırmızı yuvaya →' : '← Mavi yuvaya') : 'Simit topla';
+    }
+    if (kind === 'school') {
+      rank = Math.min(frame.task + 1, 5) + ' / 5';
+      cue = Simit.tasks[frame.task];
+    }
+    if (kind === 'duel' || kind === 'ranked') rank = me[9] + ' – ' + frame.b[1 - focus][9] + ' / 3';
+    if (kind === 'royale') {
+      rank = frame.b.filter((x) => !x[15]).length + ' kaldı';
+      cue = '♥ ' + me[11] + (Math.hypot(me[0] - 900, me[1] - 305) > frame.zone ? ' · Çembere dön!' : '');
+    }
+    if (frame.boss) {
+      rank = '♥ ' + me[11];
+      cue = 'Karga ' + frame.boss[4] + ' · ' + frame.boss[2] + ' / ' + frame.boss[3];
+    }
+    text('sira', rank);
+    text('gorev', watching ? 'İzliyorsun · ' + room.roster[focus].name : cue);
+    if (room.phase === 'run')
+      text('duyuru', frame.t < 24 ? 'Uç!' : seconds === 15 && kind !== 'school' ? 'Altın simit ×3' : '');
     for (const [id, k, label, shortcut] of [
       ['atla', 4, 'Dalış', 'Boşluk'],
       ['it', 5, 'Rüzgâr', 'E'],
@@ -418,11 +527,21 @@ window.iskeleKur = function ({
       h = innerHeight,
       top = saf.t + (h < 500 ? 43 : 76),
       bottom = saf.b + (h < 500 ? 32 : 104);
-    const scale = Math.min(Math.max(0.15, (h - top - bottom) / 610), w / Math.min(1000, w < h ? 525 : 850));
+    const scale = Math.min(Math.max(0.15, (h - top - bottom) / 610), w / Math.min(width, w < h ? 640 : 1120));
+    if (!watching && !me[7] && prev) {
+      const lead = limits((t - received) / 1000, 0, 0.067) - 0.016;
+      birds[focus] = [limits(me[0] + lead * me[16], 30, width - 30), limits(me[1] + lead * me[17], 40, 569)];
+    }
+    const overflow = w - width * scale;
+    const margin = Math.min(47, w * 0.12);
     const x0 =
-      w >= 1000 * scale
-        ? (w - 1000 * scale) / 2
-        : limits(w / 2 - birds[seat][0] * scale, w - 1000 * scale, 0);
+      overflow >= 0
+        ? overflow / 2
+        : limits(
+            margin + ((w - 2 * margin) * birds[focus][0]) / width - birds[focus][0] * scale,
+            overflow,
+            0,
+          );
     const y0 = top + (h - top - bottom - 610 * scale) / 2;
     g.save();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -431,13 +550,60 @@ window.iskeleKur = function ({
     g.lineWidth = 3;
     g.strokeStyle = '#ffffff65';
     g.setLineDash([8, 12]);
-    g.strokeRect(0, 0, 1000, 610);
+    g.strokeRect(0, 0, width, 610);
     g.setLineDash([]);
+    function ring(x, y, r, c, fill, label = '') {
+      g.save();
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.fillStyle = fill;
+      g.fill();
+      g.strokeStyle = c;
+      g.lineWidth = 5;
+      g.stroke();
+      if (label) {
+        g.fillStyle = '#fff';
+        g.textAlign = 'center';
+        g.font = '1000 27px Nunito';
+        g.fillText(label, x, y + 9);
+      }
+      g.restore();
+    }
+    if (kind === 'team') {
+      ring(55, 305, 81, '#62ebff', '#1264c9b3', 'MAVİ');
+      ring(945, 305, 81, '#ff9075', '#ba2233bd', 'AL');
+    }
+    if (kind === 'school' && frame.task >= 3) ring(700, 310, 48, '#ffd757', '#ce253b', '◎');
+    if (kind === 'royale') {
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, width, 610);
+      g.arc(900, 305, frame.zone, 0, Math.PI * 2);
+      g.fillStyle = '#aa182e60';
+      g.fill('evenodd');
+      g.restore();
+      ring(900, 305, frame.zone, '#ffd246', 'transparent');
+    }
+    if (frame.boss) {
+      const [x, y, hp, max, r] = frame.boss;
+      for (const [sx, sy, left] of frame.shots)
+        ring(sx, sy, 81, '#ff5649', left > 0 ? '#ff382d44' : '#ff281ccf', left > 0 ? '!' : '');
+      kus(x, y, 0, Math.cos(frame.t / 55) > 0 ? 1 : -1, T * 9, r === 1 ? 1.8 : 2.2, KUS.kral, 0, '#fb3158');
+      g.fillStyle = '#172944';
+      g.fillRect(x - 65, y - 75, 130, 12);
+      g.fillStyle = '#ff594a';
+      g.fillRect(x - 65, y - 75, (130 * hp) / max, 12);
+    }
     for (const [id, x, y, v] of frame.f) {
       const old = prev?.f.find((f) => f[0] === id),
         z = v === 3 ? 62 : 49;
       g.save();
       g.translate(lerp(x, old?.[1]), lerp(y, old?.[2]));
+      if (v < 0) {
+        ring(0, 0, 24, 'white', v === -1 ? '#eb850c' : '#1e9dd4', v === -1 ? 'ϟ' : '⬟');
+        g.restore();
+        continue;
+      }
       g.rotate(T * 3 + id);
       if (v === 3) {
         g.shadowColor = '#ffd31d';
@@ -450,18 +616,21 @@ window.iskeleKur = function ({
       g.drawImage(simg[+(v === 3)], -z / 2, -z / 2, z, z);
       g.restore();
     }
-    const order = room.roster.filter((p) => p.id !== seat).concat(room.roster[seat]);
+    const order = room.roster.filter((p) => p.id !== focus).concat(room.roster[focus]);
+    const labels = [];
     for (const p of order) {
       const i = p.id,
         b = frame.b[i],
         [x, y] = birds[i],
         mine = i === seat,
-        c = colors[p.color];
-      if (b[5] > 138) {
+        c = kind === 'team' ? (i % 2 ? '#ff3038' : '#0685ff') : colors[p.color % 8];
+      if (b[15]) continue;
+      if (b[14] || b[13]) ring(x, y, 47, b[14] ? '#65efff' : '#ffbd32', '#ffffff24');
+      if (b[5] > 108) {
         g.strokeStyle = '#e4ffff';
         g.lineWidth = 5;
         g.beginPath();
-        g.arc(x, y, (151 - b[5]) * 13, 0, 7);
+        g.arc(x, y, (121 - b[5]) * 13, 0, 7);
         g.stroke();
       }
       if (b[6]) {
@@ -481,14 +650,44 @@ window.iskeleKur = function ({
         g.strokeStyle = mine ? '#ffe04e' : '#cdffff';
         g.stroke();
       }
-      kus(x, y, b[7] ? 0.6 : 0, b[2], T * 11 + i, mine ? 1 : 0.87, KUS.marti, b[6], c);
+      kus(
+        x,
+        y,
+        b[7] ? 0.6 : 0,
+        b[2],
+        T * 11 + i,
+        mine ? 1 : 0.87,
+        p.skin ? { ...KUS.marti, b: Simit.skins[p.skin][2] } : KUS.marti,
+        b[6],
+        c,
+      );
       g.save();
-      g.translate(x, y - 45);
+      let ly = y - 45;
+      const overlap = (xx, yy) => Math.abs(xx - x) < 110 && Math.abs(yy - ly) < 34;
+      if (!mine && kind === 'royale') {
+        if (overlap(birds[focus][0], birds[focus][1] - 45) || labels.some(([a, b]) => overlap(a, b)))
+          ly = y + 43;
+        if (overlap(birds[focus][0], birds[focus][1] - 45) || labels.some(([a, b]) => overlap(a, b))) {
+          g.restore();
+          continue;
+        }
+        labels.push([x, ly]);
+      }
+      g.translate(x, ly);
       const size = Math.max(15, Math.min(25, 13 / scale));
       g.font = '1000 ' + size + 'px Nunito,sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      const label = (mine ? 'SEN' : (p.bot ? '◇ ' : '') + p.name.slice(0, 9)) + ' · ' + b[3];
+      const label =
+        (mine ? 'SEN' : (p.bot ? '◇ ' : '') + p.name.slice(0, 9)) +
+        ' · ' +
+        (kind === 'team'
+          ? b[12]
+          : kind === 'royale' || kind === 'raid'
+            ? '♥' + b[11]
+            : ['duel', 'ranked'].includes(kind)
+              ? b[9]
+              : b[3]);
       const box = g.measureText(label).width + 18;
       g.fillStyle = mine ? '#ffdb47' : '#0c213aed';
       g.beginPath();
@@ -512,7 +711,7 @@ window.iskeleKur = function ({
       g.globalAlpha = 1;
     }
     g.restore();
-    if (w < 1000 * scale) {
+    if (w < width * scale && kind !== 'school') {
       g.save();
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.translate(w / 2 - 52, Math.max(top + 3, y0 - 65));
@@ -520,15 +719,36 @@ window.iskeleKur = function ({
       g.beginPath();
       g.roundRect(0, 0, 104, 48, 12);
       g.fill();
+      g.save();
+      g.clip();
+      if (kind === 'royale') {
+        g.strokeStyle = '#ffd246';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.ellipse(52, 23, (frame.zone * 94) / width, frame.zone * 0.06, 0, 0, 7);
+        g.stroke();
+      }
+      if (kind === 'team') {
+        g.fillStyle = '#05baff';
+        g.fillRect(2, 15, 5, 16);
+        g.fillStyle = '#ff5151';
+        g.fillRect(97, 15, 5, 16);
+      }
+      if (frame.boss) {
+        g.fillStyle = '#ff5353';
+        g.fillRect(frame.boss[0] * 0.094 + 2, frame.boss[1] * 0.06 + 2, 6, 6);
+      }
+      g.restore();
       for (const [i, [x, y]] of birds.entries()) {
+        if (frame.b[i][15]) continue;
         g.fillStyle = i === seat ? '#ffe149' : '#e1f7ff';
         g.beginPath();
-        g.arc(5 + x * 0.094, 5 + y * 0.06, i === seat ? 4 : 2, 0, 7);
+        g.arc(5 + (x * 94) / width, 5 + y * 0.06, i === seat ? 4 : 2, 0, 7);
         g.fill();
       }
       g.restore();
     }
-    if (touch) joystick();
+    if (touch && !watching) joystick();
   }
   return {
     draw,

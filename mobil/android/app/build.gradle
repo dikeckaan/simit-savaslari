@@ -8,7 +8,7 @@ android {
         applicationId 'com.kaandikec.simitsavaslari'
         minSdk 26
         targetSdk 36
-        versionCode = (System.getenv('BUILD_NUMBER') ?: '7').toInteger()
+        versionCode = (System.getenv('BUILD_NUMBER') ?: '8').toInteger()
         versionName = new groovy.json.JsonSlurper().parse(file('../../../package.json')).version
     }
     sourceSets.main.assets.srcDirs = ['../../www']

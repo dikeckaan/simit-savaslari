@@ -46,6 +46,7 @@
   <div class="iskele">
     <h1><img src="baslik.svg" alt="Simit Savaşları"></h1>
     <div class="rota">
+      <div class="odalar secim"><button id="modlar">Mod seç ▾</button><button id="liman">İskelem ♫</button></div>
       <button id="hizli" class="ana"><svg><use href="#i-filo"/></svg><span>Hızlı Maç<small>Simit Kapmaca · 8 oyuncu</small></span><svg><use href="#i-play"/></svg></button>
       <div class="odalar"><button id="kur"><svg><use href="#i-plus"/></svg>Oda kur</button><button id="katil"><svg><use href="#i-oda"/></svg>Kodla katıl</button></div>
       <div class="solo"><div class="ayir">TEK OYUNCULU</div>
@@ -63,7 +64,7 @@
     <div class="etiket" id="etiket">SİMİT KAPMACA</div>
     <h2 id="baslik"></h2>
     <p id="aciklama" role="status"></p>
-    <form id="kimlik" hidden>
+    <div id="icerik"></div><form id="kimlik" hidden>
       <input id="isim" aria-label="Takma ad" required minlength="2" maxlength="16" autocomplete="off">
       <p>Atkı rengin</p><div id="renk"></div>
       <div id="istatistik"></div>
@@ -71,7 +72,7 @@
     </form>
     <form id="kodgir" hidden>
       <input id="kod" aria-label="Oda kodu" required placeholder="000000" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off">
-      <button class="ana">Odaya katıl</button>
+      <button class="ana">Odaya katıl</button><button id="izle" class="yan" type="button">İzleyici ol</button>
     </form>
     <button id="odakod" hidden></button>
     <div id="takim"></div>
@@ -85,7 +86,7 @@
   <div id="ben"><img src="simge.svg" alt="Simit"><b id="adet"></b></div>
   <button id="mac-cik" class="yuvarlak" aria-label="Maç menüsü"><svg><use href="#i-dur"/></svg></button>
   <div id="komut"><button id="it"><svg><use href="#i-ruzgar"/></svg><span>Rüzgâr</span></button><button id="atla"><svg><use href="#i-dal"/></svg><span>Dalış</span></button></div>
-  <div id="duyuru"></div>
+  <button id="takip" hidden>Sonraki martı ›</button><div id="gorev"></div><div id="duyuru"></div>
 </div>
 <div id="hud" hidden>
   <div id="durum"><div id="kalpler"></div><div id="haklar"></div></div>
@@ -104,7 +105,7 @@
     <h2 id="bilgi-baslik">Nasıl oynanır?</h2>
     <p id="amac"></p><div id="nasil"></div>
     <button class="ana oyna">Havalan</button>
-    <details id="gizlilik" hidden><summary>Gizlilik ve destek</summary><p>Tek oyunculu mod çevrimdışı çalışır. Çok oyunculu maçlarda takma adın, atkı rengin, hareketlerin ve puanın oyun sunucusuyla ve odadaki oyuncularla paylaşılır. Profil istatistiklerin cihazında kalır. Bağlantı için IP adresi ve geçici oturum bilgisi kullanılır. Odadaki veriler oda kapandığında oyun sunucusunun belleğinden silinir. Kötüye kullanımı oda kodu ve saatle birlikte bildirebilirsin. Reklam, izleme ve hesap yoktur. Paylaşmayı seçersen skor metnini seçtiğin uygulamaya iletirsin. Verilerini silmek için uygulamayı ve verilerini kaldırabilirsin.</p><p>simitsavaslari@kaandikec.com</p></details>
+    <details id="gizlilik" hidden><summary>Gizlilik ve destek</summary><p>Tek oyunculu mod çevrimdışı çalışır. Çok oyunculu maçlarda takma adın, atkı rengin, hareketlerin ve puanın oyun sunucusuyla ve odadaki oyuncularla paylaşılır. Çevrimiçi profil için cihazında rastgele bir anahtar üretilir. Sunucuda anahtarın özeti, oyuncu kodun, takma adın, arkadaş isteklerin, sürü üyeliğin, kuşların, maç istatistiklerin ve son sekiz maçın saklanır. Adın ve puanların sıralamalarda, bekleyen özel odan karşılıklı arkadaşlarında görünür. İskelem → Profil bölümünden çevrimiçi profilini silebilirsin. Uygulama verilerini temizlersen anahtarı kaybedersin. Önce profilini sil. Bağlantı için IP adresi ve geçici oturum bilgisi kullanılır. Odadaki veriler oda kapandığında oyun sunucusunun belleğinden silinir. Kötüye kullanımı oda kodu ve saatle birlikte bildirebilirsin. Reklam, izleme ve hesap yoktur. Paylaşmayı seçersen skor metnini seçtiğin uygulamaya iletirsin. Verilerini silmek için uygulamayı ve verilerini kaldırabilirsin.</p><p>simitsavaslari@kaandikec.com</p></details>
   </div>
 </section>
 <section id="lider" class="perde" hidden aria-labelledby="lider-baslik">
@@ -137,6 +138,6 @@
 </section>
 <noscript>Bu oyun JavaScript ile çalışır.</noscript>
 <link rel="stylesheet" href="iskele.css">
-<script src="iskele.js"></script>
+<script src="rota.js"></script><script src="liman.js"></script><script src="iskele.js"></script>
 <script src="oyun.js" type="module"></script>
 </body></html>

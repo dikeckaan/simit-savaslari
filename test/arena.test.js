@@ -26,7 +26,7 @@ test('Simit Kapmaca 8 koltuk, manuel dalış, düşen simit ve 90 saniyelik sın
   assert.equal(a.dash, 0);
   for (let i = m.tick; i < 90 * HZ; i++) {
     step(m);
-    if (m.tick <= 75 * HZ) assert.ok(m.food.every((f) => f.value === 1));
+    if (m.tick <= 75 * HZ) assert.ok(m.food.every((f) => [1,-1,-2].includes(f.value)));
     assert.ok(m.food.length <= 40);
   }
   const last = snapshot(m);
