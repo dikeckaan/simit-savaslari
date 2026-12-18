@@ -1,4 +1,6 @@
-# Simit Savaşları 4.0
+# Simit Savaşları 4.1
+
+Vapur maç saatine göre haritada ilerler. Kamera kısa yön düzeltmelerini süzer. Yeni istemcilerle açılan Kapmaca, Kupa ve 3v3 alanları 1480, Royale 2220 birim genişliğindedir. Eski istemciyle başlayan karışık odalar uyumluluk için eski alan ölçülerini kullanır.
 
 ## Yeni rotalar
 

@@ -21,8 +21,18 @@ const { chromium } = require('playwright'),
       let proto = CanvasRenderingContext2D.prototype,
         fill = proto.fillText;
       proto.fillText = function (str, ...args) {
+        if (str === 'SİMİT-İ HAVADAR') window.ship = this.getTransform().e;
         if (String(str).startsWith('SEN')) window.screenXBird = this.getTransform().e / devicePixelRatio;
         return fill.call(this, str, ...args);
+      };
+      const stroke = proto.strokeRect;
+      proto.strokeRect = function (...args) {
+        if (args[3] === 610) {
+          const matrix = this.getTransform();
+          window.mapWidth = args[2];
+          window.shipWorld = (window.ship - matrix.e) / matrix.a;
+        }
+        return stroke.apply(this, args);
       };
       window.samples = [];
       let last;
@@ -38,7 +48,10 @@ const { chromium } = require('playwright'),
     await p.waitForFunction(() => document.querySelector('#duyuru').textContent === 'Uç!');
     const touch = (type, x) =>
       c.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 670 }] : [] });
-    const read = async () => [x, Math.round(await p.evaluate(() => window.screenXBird))];
+    const read = async () => [
+      x,
+      ...(await p.evaluate(() => [Math.round(window.screenXBird), Math.round(window.shipWorld)])),
+    ];
     await touch('touchStart', 97);
     await touch('touchMove', 42);
     await p.waitForTimeout(810);
@@ -51,6 +64,8 @@ const { chromium } = require('playwright'),
     await touch('touchEnd');
     const samples = await p.evaluate(() => window.samples.slice(-120).sort((a, b) => a - b));
     console.log({ a, d, f, median: samples[60], p95: samples[114] });
+    assert.equal(await p.evaluate(() => window.mapWidth), 1480);
+    assert.ok(d[2] > a[2] + 18 && f[2] > d[2] + 15, 'Vapur her iki yönde de kendi rotasını izlemeli');
     assert.ok(a[0] - d[0] > 75 && f[0] - d[0] > 65);
     assert.ok(a[1] - d[1] > 28 && f[1] - d[1] > 22);
   } finally {

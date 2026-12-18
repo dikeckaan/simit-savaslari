@@ -82,6 +82,7 @@ export function odalar(server, clean, limit, db) {
       range(r).map((p) => ({ ...bird(p.id, p.name, p.color, !p.ws && !r.rated), skin: p.skin })),
       r.kind,
       r.map,
+      [...range(r), ...r.viewers.values()].every((p) => p.wide),
     );
     r.game.legacy = r.v === 2;
     info(r);
@@ -137,6 +138,8 @@ export function odalar(server, clean, limit, db) {
         r = rooms.get(msg.code);
         if (!r || r.quick || r.v !== msg.v) return ws.close(4004, 'Oda bulunamadı');
         if (!watch && r.phase !== 'wait') return ws.close(4005, 'Maç başlamış');
+        if (watch && r.game?.width > (r.kind === 'royale' ? 1800 : 1000) && !msg.wide)
+          return ws.close(4001, 'İzlemek için güncelle');
         if (watch ? r.viewers.size >= 16 : r.members.size >= r.cap) return ws.close(4006, 'Oda dolu');
       }
       if (!r) {
@@ -169,6 +172,7 @@ export function odalar(server, clean, limit, db) {
       p = {
         id,
         name,
+        wide: msg.v === 4 && msg.wide === true,
         uid: user?.id,
         skin: user?.skin,
         color: Number.isInteger(msg.color) && msg.color >= 0 && msg.color < CAP ? msg.color : id,

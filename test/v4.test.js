@@ -159,16 +159,26 @@ test('Royale aynı odaya 16 gerçek bağlantı alır ve fazlasını reddeder', {
   const s = sunucuKur();
   s.listen(0, '127.0.0.1');
   await once(s, 'listening');
-  t.after(() => { s.disconnectPlayers(); s.close(); });
+  t.after(() => {
+    s.disconnectPlayers();
+    s.close();
+  });
   const players = [];
   function join(i, code) {
     return new Promise((resolve) => {
       const ws = new WebSocket('ws://127.0.0.1:' + s.address().port + '/arena');
       players.push(ws);
-      ws.onopen = () => ws.send(JSON.stringify({
-        v: 4, mode: code ? 'join' : 'create', kind: 'royale', name: 'Martı' + i, code,
-        auth: String(i).padStart(48, '0'),
-      }));
+      ws.onopen = () =>
+        ws.send(
+          JSON.stringify({
+            v: 4,
+            mode: code ? 'join' : 'create',
+            kind: 'royale',
+            name: 'Martı' + i,
+            code,
+            auth: String(i).padStart(48, '0'),
+          }),
+        );
       ws.onclose = (e) => resolve(e.code);
       ws.onmessage = (e) => {
         const data = JSON.parse(e.data);
@@ -176,15 +186,37 @@ test('Royale aynı odaya 16 gerçek bağlantı alır ve fazlasını reddeder', {
       };
     });
   }
-  const {code} = await join(0);
-  for (let i=1; i<16; i++) assert.equal((await join(i, code)).online.length, i+1);
-  assert.equal(await join(16, code),4006);
-  const frames=players.slice(0,16).map(ws=>new Promise(resolve=>{
-    ws.onmessage=e=>{
-      const frame=JSON.parse(e.data);
-      if(frame.type==='frame' && frame.t>0)resolve(frame.b.length);
-    };
-  }));
-  players[0].send(JSON.stringify({type:'start'}));
-  assert.deepEqual(await Promise.all(frames),Array(16).fill(16));
+  const { code } = await join(0);
+  for (let i = 1; i < 16; i++) assert.equal((await join(i, code)).online.length, i + 1);
+  assert.equal(await join(16, code), 4006);
+  const frames = players.slice(0, 16).map(
+    (ws) =>
+      new Promise((resolve) => {
+        ws.onmessage = (e) => {
+          const frame = JSON.parse(e.data);
+          if (frame.type === 'frame' && frame.t > 0) resolve(frame.b.length);
+        };
+      }),
+  );
+  players[0].send(JSON.stringify({ type: 'start' }));
+  assert.deepEqual(await Promise.all(frames), Array(16).fill(16));
+});
+
+test('Geniş sahnede yuvalar, çember, patron ve eski istemciler', () => {
+  assert.equal(match([], 'classic').width, 1000);
+  assert.equal(match([], 'classic', 0, true).width, 1480);
+  const red = player(1);
+  const team = match([red], 'team', 0, true);
+  Object.assign(red, { x: 945, y: 305, bag: 2 });
+  step(team);
+  assert.equal(red.score, 0);
+  red.x = team.width - 55;
+  step(team);
+  assert.equal(red.score, 2);
+  const raid = match([], 'raid', 0, true);
+  assert.equal(raid.boss.x, raid.width / 2);
+  const royal = match([], 'royale', 0, true);
+  assert.equal(royal.width, 2220);
+  assert.ok(royal.zone > royal.width / 2);
+  assert.ok(royal.birds.every((p) => p.x >= 30 && p.x <= royal.width - 30));
 });

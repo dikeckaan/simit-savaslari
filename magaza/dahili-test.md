@@ -1,6 +1,6 @@
 # Simit Savaşları
 
-Sürüm 4.0.0 · com.kaandikec.simitsavaslari · Türkçe · Aksiyon
+Sürüm 4.1.0 · com.kaandikec.simitsavaslari · Türkçe · Aksiyon
 
 ## Test açıklaması
 

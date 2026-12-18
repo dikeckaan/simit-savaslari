@@ -1,5 +1,15 @@
 'use strict';
 globalThis.Simit = {
+  widths: {
+    classic: 1480,
+    cup: 1480,
+    team: 1480,
+    duel: 1200,
+    ranked: 1200,
+    raid: 1280,
+    royale: 2220,
+    school: 1000,
+  },
   modes: {
     classic: [
       'Simit Kapmaca',

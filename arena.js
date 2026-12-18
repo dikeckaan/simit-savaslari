@@ -53,25 +53,25 @@ export function bird(id, name, color, bot = false) {
     dives: 0,
   };
 }
-export function match(players, mode = 'classic', map = 0) {
+export function match(players, mode = 'classic', map = 0, wide = false) {
   const [, cap, sec] = modes[mode],
     royal = mode === 'royale',
-    width = royal ? 1800 : 1000;
+    width = wide ? Simit.widths[mode] : royal ? 1800 : 1000;
   const birds = Array.from(
     { length: cap },
     (_, i) => players.find((p) => p.id === i) || bird(i, bots[i], i % 8, true),
   );
   for (const p of birds) {
-    if (mode === 'classic') continue;
+    if (mode === 'classic' && !wide) continue;
     const a = (p.id * Math.PI * 2) / cap;
-    p.x = width / 2 + (royal ? 710 : 300) * Math.cos(a);
+    p.x = width / 2 + width * 0.3 * Math.cos(a);
     p.y = 300 + 195 * Math.sin(a);
     if (mode === 'team') {
-      p.x = p.id % 2 ? 815 : 185;
+      p.x = p.id % 2 ? width - 185 : 185;
       p.y = 140 + Math.floor(p.id / 2) * 165;
     }
     if (royal) {
-      p.x = 900 + 660 * Math.cos(a);
+      p.x = width / 2 + (width / 2 - 240) * Math.cos(a);
       p.y = 305 + 224 * Math.sin(a);
     }
     if (mode === 'school') {
@@ -90,12 +90,12 @@ export function match(players, mode = 'classic', map = 0) {
     next: 0,
     max: sec * HZ,
     done: false,
-    zone: 940,
+    zone: width / 2 + 40,
     task: 0,
     shots: [],
     round: 1,
   };
-  if (mode === 'raid') m.boss = { x: 500, y: 130, hp: 16, max: 16 };
+  if (mode === 'raid') m.boss = { x: width / 2, y: 130, hp: 16, max: 16 };
   return m;
 }
 function toss(m, x, y, vx, vy, value, lock = 0) {
@@ -115,8 +115,8 @@ function spawn(m) {
     mode === 'royale'
       ? 100 + Math.random() * (width - 200)
       : map === 2
-        ? 500 + side * 185
-        : 210 + Math.random() * 580;
+        ? width / 2 + side * width * 0.185
+        : width * (0.16 + Math.random() * 0.68);
   const power = !m.legacy && t > 120 && t % (every * (map === 3 ? 5 : 9)) === 1;
   const v = power ? (Math.random() < 0.5 ? -1 : -2) : t > m.max - 450 && Math.random() < 0.5 ? 3 : 1;
   toss(m, x, 586, side * (50 + Math.random() * 122), -456 - Math.random() * 141, v);
@@ -126,9 +126,9 @@ const allied = (m, p, q) => m.mode === 'raid' || (m.mode === 'team' && p.id % 2 
 function think(m, p) {
   let target,
     best = Infinity;
-  const danger = m.mode === 'royale' && dist(p, { x: 900, y: 305 }) > m.zone - 50;
-  if (danger) target = { x: 900, y: 305 };
-  else if (m.mode === 'team' && p.bag >= 2) target = { x: p.id % 2 ? 945 : 55, y: 305 };
+  const danger = m.mode === 'royale' && dist(p, { x: m.width / 2, y: 305 }) > m.zone - 50;
+  if (danger) target = { x: m.width / 2, y: 305 };
+  else if (m.mode === 'team' && p.bag >= 2) target = { x: p.id % 2 ? m.width - 55 : 55, y: 305 };
   else if (m.boss) {
     const danger = m.shots.find((s) => s[2] > 0 && Math.hypot(p.x - s[0], p.y - s[1]) < 86);
     target = danger ? { x: p.x, y: p.y < 300 ? 500 : 90 } : m.boss;
@@ -187,11 +187,11 @@ function move(m, p) {
   i.dash = i.wind = false;
   p.x = clamp(p.x + p.vx / HZ, 30, m.width - 30);
   p.y = clamp(p.y + p.vy / HZ, 40, 569);
-  if (m.mode === 'team' && dist(p, { x: p.id % 2 ? 945 : 55, y: 305 }) < 81) {
+  if (m.mode === 'team' && dist(p, { x: p.id % 2 ? m.width - 55 : 55, y: 305 }) < 81) {
     p.score += p.bag;
     p.bag = 0;
   }
-  if (m.mode === 'royale' && dist(p, { x: 900, y: 305 }) > m.zone && m.tick % 27 === 0) damage(m, p);
+  if (m.mode === 'royale' && dist(p, { x: m.width / 2, y: 305 }) > m.zone && m.tick % 27 === 0) damage(m, p);
 }
 function damage(m, p) {
   if (p.dead) return;
@@ -243,7 +243,7 @@ function fight(m) {
 function raid(m) {
   const boss = m.boss,
     t = m.tick;
-  boss.x = 500 + 320 * Math.sin(t / 55);
+  boss.x = m.width / 2 + m.width * 0.32 * Math.sin(t / 55);
   boss.y = 180 + 100 * Math.cos(t / 32);
   const live = m.birds.filter((p) => !p.dead);
   for (const p of live) {
@@ -280,7 +280,7 @@ export function step(m) {
   if (m.done) return;
   m.tick++;
   spawn(m);
-  if (m.mode === 'royale') m.zone = Math.max(40, 940 * (1 - m.tick / m.max) ** 1.5);
+  if (m.mode === 'royale') m.zone = Math.max(40, (m.width / 2 + 40) * (1 - m.tick / m.max) ** 1.5);
   for (const p of m.birds) move(m, p);
   fight(m);
   if (m.boss) raid(m);
@@ -367,6 +367,7 @@ export function snapshot(m) {
   const n = Math.round;
   return {
     type: 'frame',
+    width: m.width,
     t: m.tick,
     zone: n(m.zone),
     boss: m.boss && [n(m.boss.x), n(m.boss.y), m.boss.hp, m.boss.max, m.round],

@@ -16,6 +16,8 @@ window.iskeleKur = function ({
   girdi,
   inp,
   joystick,
+  panorama,
+  sakin,
 }) {
   const colors = ['#f33136', '#00c9ff', '#9b62ff', '#ffb30e', '#31dc93', '#ff68ad', '#1c304b', '#ff782e'];
   const paint = ['Al', 'Gök', 'Mor', 'Altın', 'Nane', 'Pembe', 'Gece', 'Turuncu'];
@@ -111,7 +113,15 @@ window.iskeleKur = function ({
     $('hazir').disabled = !action;
     $('hazir').onclick = action;
   }
+  let camera, lastDraw, lastFrame;
+  const sparks = [],
+    poses = [];
+  function resetScene() {
+    camera = lastDraw = lastFrame = null;
+    sparks.length = poses.length = 0;
+  }
   function stop() {
+    resetScene();
     clearTimeout(retry);
     send({ type: 'leave' });
     const old = ws;
@@ -200,7 +210,7 @@ window.iskeleKur = function ({
       if (socket === ws && !room) socket.close();
     }, 8500);
     socket.onopen = () => {
-      if (ws === socket) send({ v: 4, ...hub.info(), mode, code, token, name, color });
+      if (ws === socket) send({ v: 4, wide: true, ...hub.info(), mode, code, token, name, color });
     };
     socket.onmessage = (e) => {
       if (ws !== socket) return;
@@ -214,6 +224,7 @@ window.iskeleKur = function ({
       }
       if (d.type === 'room') {
         if (d.round !== round) {
+          resetScene();
           popup = frame = prev = null;
           paused = false;
           round = d.round;
@@ -471,7 +482,7 @@ window.iskeleKur = function ({
     if (!room || !frame || paused || !['run', 'count'].includes(room.phase)) return;
     const watching = seat < 0 || !!frame.b[seat][15],
       kind = room.kind,
-      width = kind === 'royale' ? 1800 : 1000;
+      width = frame.width || (kind === 'royale' ? 1800 : 1000);
     if (!watching) focus = seat;
     else for (let i = 0; i < room.cap && frame.b[focus][15]; i++) focus = (focus + 1) % room.cap;
     $('takip').hidden = !watching;
@@ -484,7 +495,7 @@ window.iskeleKur = function ({
     const me = frame.b[focus],
       seconds = Math.max(0, Simit.modes[kind][2] - Math.floor(frame.t / 30));
     Simit.finale = seconds <= 15;
-    Simit.pan = me[0];
+
     text('sure', Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
     text('adet', kind === 'team' ? me[12] : me[3]);
     let rank = 1 + frame.b.filter((b) => b[3] > me[3]).length + '. / ' + room.cap;
@@ -502,7 +513,8 @@ window.iskeleKur = function ({
     if (kind === 'duel' || kind === 'ranked') rank = me[9] + ' – ' + frame.b[1 - focus][9] + ' / 3';
     if (kind === 'royale') {
       rank = frame.b.filter((x) => !x[15]).length + ' kaldı';
-      cue = '♥ ' + me[11] + (Math.hypot(me[0] - 900, me[1] - 305) > frame.zone ? ' · Çembere dön!' : '');
+      cue =
+        '♥ ' + me[11] + (Math.hypot(me[0] - width / 2, me[1] - 305) > frame.zone ? ' · Çembere dön!' : '');
     }
     if (frame.boss) {
       rank = '♥ ' + me[11];
@@ -527,29 +539,37 @@ window.iskeleKur = function ({
       h = innerHeight,
       top = saf.t + (h < 500 ? 43 : 76),
       bottom = saf.b + (h < 500 ? 32 : 104);
-    const scale = Math.min(Math.max(0.15, (h - top - bottom) / 610), w / Math.min(width, w < h ? 640 : 1120));
+    const dt = Math.min(0.08, Math.max(0, (t - lastDraw) / 1000 || 0));
+    lastDraw = t;
+    const scale = Math.min(Math.max(0.15, (h - top - bottom) / 610), w / Math.min(width, w < h ? 810 : 1550));
     if (!watching && !me[7] && prev) {
       const lead = limits((t - received) / 1000, 0, 0.067) - 0.016;
       birds[focus] = [limits(me[0] + lead * me[16], 30, width - 30), limits(me[1] + lead * me[17], 40, 569)];
     }
-    const overflow = w - width * scale;
-    const margin = Math.min(47, w * 0.12);
-    const x0 =
-      overflow >= 0
-        ? overflow / 2
-        : limits(
-            margin + ((w - 2 * margin) * birds[focus][0]) / width - birds[focus][0] * scale,
-            overflow,
-            0,
-          );
-    const y0 = top + (h - top - bottom - 610 * scale) / 2;
+    // Leave room for short corrections before panning. Keep the bird visible during a dive.
+    const overflow = width * scale - w,
+      px = birds[focus][0] * scale;
+    if (camera == null || camera.focus !== focus || camera.scale !== scale) {
+      camera = { x: px - (px / scale / width) * w, focus, scale };
+    }
+    const center = px - w / 2 - (px / scale / width - 0.5) * w;
+    const target = limits(camera.x, center - w * 0.025, center + w * 0.025);
+    camera.x += (target - camera.x) * (sakin ? 1 : 1 - Math.exp(-dt * 11));
+    camera.x =
+      overflow <= 0 ? overflow / 2 : limits(limits(camera.x, px - w * 0.9, px - w * 0.1), 0, overflow);
+    const x0 = -camera.x;
+    const y0 = top + (h - top - bottom - 610 * scale) * 0.57;
+    const clock = (frame.t + (room.phase === 'run' ? limits((t - received) * 0.03, 0, 2) : 0)) / 30;
+    panorama({ x0, scale, width, clock });
     g.save();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.translate(x0, y0);
     g.scale(scale, scale);
     g.lineWidth = 3;
-    g.strokeStyle = '#ffffff65';
-    g.setLineDash([8, 12]);
+    // Short glints at the perimeter leave the sky clear.
+    g.strokeStyle = '#fff9db80';
+    g.setLineDash([3, 24]);
+    g.lineDashOffset = sakin ? 0 : -T * 10;
     g.strokeRect(0, 0, width, 610);
     g.setLineDash([]);
     function ring(x, y, r, c, fill, label = '') {
@@ -571,18 +591,18 @@ window.iskeleKur = function ({
     }
     if (kind === 'team') {
       ring(55, 305, 81, '#62ebff', '#1264c9b3', 'MAVİ');
-      ring(945, 305, 81, '#ff9075', '#ba2233bd', 'AL');
+      ring(width - 55, 305, 81, '#ff9075', '#ba2233bd', 'AL');
     }
     if (kind === 'school' && frame.task >= 3) ring(700, 310, 48, '#ffd757', '#ce253b', '◎');
     if (kind === 'royale') {
       g.save();
       g.beginPath();
       g.rect(0, 0, width, 610);
-      g.arc(900, 305, frame.zone, 0, Math.PI * 2);
+      g.arc(width / 2, 305, frame.zone, 0, Math.PI * 2);
       g.fillStyle = '#aa182e60';
       g.fill('evenodd');
       g.restore();
-      ring(900, 305, frame.zone, '#ffd246', 'transparent');
+      ring(width / 2, 305, frame.zone, '#ffd246', 'transparent');
     }
     if (frame.boss) {
       const [x, y, hp, max, r] = frame.boss;
@@ -605,6 +625,14 @@ window.iskeleKur = function ({
         continue;
       }
       g.rotate(T * 3 + id);
+      if (!sakin) {
+        const pulse = 1 + 0.065 * Math.sin(T * 5 + id);
+        g.scale(pulse, pulse);
+        g.fillStyle = '#fff5b4';
+        g.beginPath();
+        g.ellipse(0, -z * 0.56, 2, 5, 0, 0, 7);
+        g.fill();
+      }
       if (v === 3) {
         g.shadowColor = '#ffd31d';
         g.shadowBlur = 18;
@@ -614,6 +642,51 @@ window.iskeleKur = function ({
         g.fill();
       }
       g.drawImage(simg[+(v === 3)], -z / 2, -z / 2, z, z);
+      g.restore();
+    }
+    // Emit once per server event. Particle age is independent of the render rate.
+    if (!sakin && prev && lastFrame !== frame) {
+      for (let i = 0; i < birds.length; i++) {
+        const b = frame.b[i],
+          old = prev.b[i];
+        const hurt = b[7] > old[7] || b[11] < old[11];
+        const pickup = b[10] > old[10] || b[3] > old[3];
+        const hit = b[9] > old[9],
+          power = b[13] > old[13] || b[14] > old[14];
+        if (!(hurt || pickup || hit || power || b[15] > old[15])) continue;
+        const [x, y] = birds[i],
+          count = i === seat ? 14 : 7;
+        for (let j = 0; j < count && sparks.length < 110; j++) {
+          const angle = j * 2.4 + T,
+            speed = 70 + j * 13;
+          sparks.push({
+            x,
+            y,
+            at: T,
+            dx: Math.cos(angle) * speed,
+            dy: Math.sin(angle) * speed - 70,
+            color:
+              j % 3 === 0 ? '#fffce3' : hurt ? '#ff6751' : power ? '#57fdff' : hit ? '#ffc34b' : '#ffdc44',
+          });
+        }
+      }
+    }
+    lastFrame = frame;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i],
+        age = T - p.at;
+      if (age > 0.53) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      g.save();
+      g.translate(p.x + p.dx * age, p.y + p.dy * age + 185 * age * age);
+      g.rotate(i + age * 7);
+      g.globalAlpha = 1 - age / 0.53;
+      g.fillStyle = p.color;
+      g.beginPath();
+      g.ellipse(0, 0, 7, 3, 0, 0, 7);
+      g.fill();
       g.restore();
     }
     const order = room.roster.filter((p) => p.id !== focus).concat(room.roster[focus]);
@@ -627,19 +700,47 @@ window.iskeleKur = function ({
       if (b[15]) continue;
       if (b[14] || b[13]) ring(x, y, 47, b[14] ? '#65efff' : '#ffbd32', '#ffffff24');
       if (b[5] > 108) {
+        g.save();
+        g.globalAlpha = (b[5] - 108) / 12;
         g.strokeStyle = '#e4ffff';
         g.lineWidth = 5;
         g.beginPath();
         g.arc(x, y, (121 - b[5]) * 13, 0, 7);
         g.stroke();
+        g.restore();
       }
-      if (b[6]) {
-        g.strokeStyle = c;
-        g.lineWidth = 9;
-        g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x - b[2] * 65, y);
-        g.stroke();
+      const pose = (poses[i] ??= { angle: 0, wing: i, face: b[2], turn: 0 });
+      const speed = Math.hypot(b[16], b[17]);
+      pose.angle += (limits(b[17] / (b[6] ? 600 : 490), -0.95, 0.95) - pose.angle) * (1 - Math.exp(-dt * 14));
+      pose.wing += dt * (8 + Math.min(8, speed * 0.02) - b[17] * 0.009);
+      if (pose.face !== b[2]) {
+        pose.face = b[2];
+        pose.turn = 1;
+      }
+      pose.turn = Math.max(0, pose.turn - dt * 7);
+      if (!sakin && speed > 150) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(Math.atan2(b[17], b[16]));
+        g.lineCap = 'round';
+        for (let j = -1; j <= 1; j++) {
+          const q = (T * 3 + j * 0.28 + 1) % 1,
+            length = b[6] ? 115 : 42;
+          g.strokeStyle = b[6] && j === 0 ? c : '#e4ffff';
+          g.lineWidth = b[6] ? 6 : 2;
+          g.globalAlpha = (1 - q) * (b[6] ? 0.96 : 0.66);
+          g.beginPath();
+          g.moveTo(-22 - q * length, j * 12);
+          g.lineTo(-42 - q * length * 1.6, j * 15);
+          g.stroke();
+        }
+        g.restore();
+      }
+      if (!sakin && b[7]) {
+        for (let j = 0; j < 3; j++) {
+          const a = T * 13 + j * 2.094;
+          ring(x + Math.cos(a) * 27, y - 24 + Math.sin(a) * 7, 3, '#fff599', '#ffbd27');
+        }
       }
       if (mine || b[8]) {
         g.beginPath();
@@ -653,18 +754,18 @@ window.iskeleKur = function ({
       kus(
         x,
         y,
-        b[7] ? 0.6 : 0,
+        b[7] ? 0.65 : sakin ? 0 : pose.angle,
         b[2],
-        T * 11 + i,
-        mine ? 1 : 0.87,
-        p.skin ? { ...KUS.marti, b: Simit.skins[p.skin][2] } : KUS.marti,
+        pose.wing,
+        (mine ? 1.06 : 0.91) * (sakin ? 1 : 1 - 0.15 * pose.turn),
+        p.skin ? { ...KUS.marti, marti: true, b: Simit.skins[p.skin][2] } : KUS.marti,
         b[6],
         c,
       );
       g.save();
       let ly = y - 45;
       const overlap = (xx, yy) => Math.abs(xx - x) < 110 && Math.abs(yy - ly) < 34;
-      if (!mine && kind === 'royale') {
+      if (!mine && (kind === 'royale' || scale < 0.62)) {
         if (overlap(birds[focus][0], birds[focus][1] - 45) || labels.some(([a, b]) => overlap(a, b)))
           ly = y + 43;
         if (overlap(birds[focus][0], birds[focus][1] - 45) || labels.some(([a, b]) => overlap(a, b))) {
@@ -673,7 +774,7 @@ window.iskeleKur = function ({
         }
         labels.push([x, ly]);
       }
-      g.translate(x, ly);
+      g.translate(limits(x, 52 / scale, width - 52 / scale), ly);
       const size = Math.max(15, Math.min(25, 13 / scale));
       g.font = '1000 ' + size + 'px Nunito,sans-serif';
       g.textAlign = 'center';
@@ -736,7 +837,7 @@ window.iskeleKur = function ({
       }
       if (frame.boss) {
         g.fillStyle = '#ff5353';
-        g.fillRect(frame.boss[0] * 0.094 + 2, frame.boss[1] * 0.06 + 2, 6, 6);
+        g.fillRect((frame.boss[0] * 94) / width + 2, frame.boss[1] * 0.06 + 2, 6, 6);
       }
       g.restore();
       for (const [i, [x, y]] of birds.entries()) {
