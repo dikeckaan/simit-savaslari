@@ -62,3 +62,15 @@ test('Albüm en az 30 dakika sürer, beş macera parçası kapanışa ulaşır',
   }
   assert.ok(seconds + 15 * 2.4 >= 1800);
 });
+
+test('İlk dört parça girişte, normal çalarken ve finalde gürültü örneği kullanmaz', () => {
+  for (let id = 1; id <= 4; id++) {
+    const len = Simit.score[id][3][0].length;
+    const count = Simit.length(id);
+    for (let n = 0; n < count * len; n++) {
+      const bar = Math.floor(n / len);
+      Simit.note(id, n, n * .12, .12, () => {}, () => assert.fail(Simit.tracks[id]), null,
+        bar >= count - 12, Simit.section(id, bar));
+    }
+  }
+});
