@@ -50,12 +50,21 @@ const { chromium } = require('playwright'),
       'Dokuz Sekiz',
       'Kara Kanat',
       'Son Vapur',
+      'Sisler İçinde',
+      'Çatıdan Çatıya',
+      'Lodosun Gözü',
+      'Kara Filo',
+      'Boğazın Kanatları',
     ]) {
       const n = await p.evaluate(() => notes.length);
       await click(t);
       await p.waitForTimeout(420);
       assert.ok((await p.evaluate(() => notes.length)) > n, t);
     }
+    await click('Sonraki ›');
+    await p.waitForSelector('.muzikCal strong:has-text("Kadıköy Hicazı")');
+    await click('Durdur');
+    assert.equal(await p.evaluate(() => Simit.track), 15);
     await click('Otomatik');
     await p.tap('#ayril');
     for (const kind of ['school', 'team', 'royale', 'raid', 'duel', 'cup']) {

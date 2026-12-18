@@ -113,24 +113,40 @@ Simit.volume=()=>{
   A.fx.gain.setTargetAtTime(Simit.fx/100,A.c.currentTime,.022);
 };
 function muzik(preview=0) {
-  if(document.hidden||!A.c||A.c.state!=='running'||!A.ac||(!preview&&st!=='play'&&st!=='arena'))return;
+  if(A.background||document.hidden||!A.c||A.c.state!=='running'||!A.ac||(!preview&&st!=='play'&&st!=='arena'))return;
   const arena=st==='arena', fast=!preview&&(arena?Simit.finale:!!patron);
-  const rotation=[1,2,3,4,6,7,8,10];
-  const auto=arena?({raid:5,school:6,ranked:4,royale:9,duel:2,team:8,cup:10}[Simit.kind]||1+Simit.map)
-    :patron?(dalga%10===0?9:5):rotation[(Math.max(0,dalga-1)-Math.floor(dalga/5))%rotation.length];
+  const rotation=[1,12,2,13,15,6,7,8,10,11,3,4];
+  const auto=arena?({raid:14,school:11,ranked:4,royale:13,duel:12,team:8,cup:15}[Simit.kind]||1+Simit.map)
+    :patron?(dalga%15===0?14:dalga%10===0?9:5):rotation[(Math.max(0,dalga-1)-Math.floor(dalga/5))%rotation.length];
   const id=preview||Simit.track||auto;
   const c=A.c.currentTime,step=15/(Simit.score[id][0]+(fast?12:0));
   if(A.song!==id){A.song=id;A.adim=0;A.next=c+.03}
   if(A.next<c)A.next=c+.035;
   while(A.next<c+.14){
-    Simit.note(id,A.adim,A.next,step,ton,hisirti,A.mz,fast);
+    const bar=Math.floor(A.adim/Simit.score[id][3][0].length), count=Simit.length(id);
+    if(preview && bar>=count) {
+      A.song=0;
+      A.trackDone?.(id);
+      return;
+    }
+    Simit.note(id,A.adim,A.next,step,ton,hisirti,A.mz,
+      preview ? bar>=count-12 && bar<count-4 : fast, preview?Simit.section(id,bar):'play');
     A.adim++;A.next+=step;
   }
 }
-Simit.stopPreview=()=>{clearInterval(A.preview);clearTimeout(A.previewEnd)};
-Simit.preview=id=>{
-  Simit.stopPreview();A.song=0;muzik(id);
-  A.preview=setInterval(()=>muzik(id),60);A.previewEnd=setTimeout(Simit.stopPreview,16000);
+Simit.stopPreview=()=>{
+  clearInterval(A.preview);A.trackDone=null;A.preview=null;
+};
+Simit.preview=(id,onChange)=>{
+  Simit.stopPreview();
+  A.song=0;
+  const start=track=>{
+    id=track;onChange(id);
+  };
+  A.trackDone=last=>start(last===Simit.tracks.length-1?1:last+1);
+  start(id);
+  muzik(id);
+  A.preview=setInterval(()=>muzik(id),60);
 };
 /* ------------------------------------------------------------ durum */
 let st = 'menu', T = 0, cam = 0, tod = 0, dalga = 0, skor = 0, kombo = 0, komboT = 0, enKombo = 0;
@@ -1113,7 +1129,7 @@ $('paylas').onclick = async () => {
   } catch (e) { if (e.name !== 'AbortError') yazdir('paylas','Tekrar dene'); }
 };
 function arkaPlan() {
-  duraklat(); girisBirak(); Simit.stopPreview();
+  duraklat(); girisBirak();
   clearTimeout(A.watch);
   A.background=true;
   if (A.c && A.c.state!=='closed') A.c.suspend().catch(()=>{});

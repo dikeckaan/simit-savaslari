@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import '../public/rota.js';
 import '../public/nota.js';
 
-test('On ayrı parçada her ölçü tamdır, notalar ve vurmalılar geçerli değerlerle üretilir', () => {
-  assert.equal(Simit.tracks.length, 11);
+test('On beş ayrı parçada her ölçü tamdır, notalar ve vurmalılar geçerli değerlerle üretilir', () => {
+  assert.equal(Simit.tracks.length, 16);
   assert.equal(Simit.score.length, Simit.tracks.length);
   const hooks = new Set();
   for (let id = 1; id < Simit.score.length; id++) {
     const [tempo, , , bars, bass] = Simit.score[id];
     const step = 15 / tempo;
     assert.equal(bars.length, bass.length);
-    assert.ok(bars.every((s) => s.length === bars[0].length && /^[.0-9a-f]+$/.test(s)));
+    assert.ok(bars.every((s) => s.length === bars[0].length && /^[.0-9a-j]+$/.test(s)));
     hooks.add(bars[0]);
     let notes = 0;
     function check(t, a, b, c, d) {
@@ -24,7 +24,7 @@ test('On ayrı parçada her ölçü tamdır, notalar ve vurmalılar geçerli de�
     }
     assert.ok(notes > 40);
   }
-  assert.equal(hooks.size, 10);
+  assert.equal(hooks.size, 15);
 });
 
 test('Ana melodinin üstüne gecikmeli ince bir beşli eklenmez', () => {
@@ -46,4 +46,19 @@ test('Ana melodinin üstüne gecikmeli ince bir beşli eklenmez', () => {
       );
     }
   }
+});
+
+test('Albüm en az 30 dakika sürer, beş macera parçası kapanışa ulaşır', () => {
+  let seconds = 0;
+  for (let id = 1; id < Simit.score.length; id++) {
+    const [tempo, , , bars] = Simit.score[id], count = Simit.length(id);
+    const duration = (count * bars[0].length * 15) / tempo;
+    seconds += duration;
+    assert.equal(Simit.section(id, 0), 'intro');
+    if (id < 11) continue;
+    assert.ok(duration >= 180);
+    assert.equal(Simit.section(id, 42), 'break');
+    assert.equal(Simit.section(id, count - 1), 'outro');
+  }
+  assert.ok(seconds + 15 * 2.4 >= 1800);
 });

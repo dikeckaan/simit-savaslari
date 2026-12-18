@@ -102,22 +102,50 @@ Simit.liman = ({ $, depo, panel, primary, leave, connect, url, name, sesAc }) =>
   }
   function sound() {
     menu();
-    el(root, 'h3', 'Müzik seçimi');
-    const list = el(root, 'div', '', 'kartlar');
-    Simit.tracks.forEach((title, i) =>
-      btn(
-        list,
-        title,
-        () => {
-          sesAc();
-          Simit.track = i;
-          depo.koy('track', i);
-          sound();
-          Simit.preview?.(i || 1);
-        },
-        Simit.track === i,
-      ),
-    );
+    let current = Simit.track || 1,
+      playing = false;
+    const controls = el(root, 'div', '', 'muzikCal');
+    const label = el(controls, 'strong', 'Boğaz Sessions · 15 parça');
+    const bar = el(controls, 'div', '', 'sekme');
+    const play = (id) => {
+      sesAc();
+      playing = true;
+      toggle.textContent = 'Durdur';
+      Simit.preview(id, (track) => {
+        current = track;
+        label.textContent = String(track).padStart(2, '0') + '  ♫  ' + Simit.tracks[track];
+      });
+    };
+    btn(bar, '‹ Önceki', () => play(current === 1 ? Simit.tracks.length - 1 : current - 1));
+    const toggle = btn(bar, 'Dinle', () => {
+      if (!playing) return play(current);
+      Simit.stopPreview();
+      playing = false;
+      toggle.textContent = 'Dinle';
+    });
+    btn(bar, 'Sonraki ›', () => play(current === Simit.tracks.length - 1 ? 1 : current + 1));
+    el(root, 'h3', 'Oyun müziği');
+    const buttons = [];
+    let list = el(root, 'div', '', 'kartlar');
+    Simit.tracks.forEach((title, i) => {
+      if (i === 11) {
+        el(root, 'h3', 'Macera · Beş bölüm');
+        list = el(root, 'div', '', 'kartlar');
+      }
+      buttons.push(
+        btn(
+          list,
+          title,
+          () => {
+            Simit.track = i;
+            depo.koy('track', i);
+            buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+            play(i || 1);
+          },
+          Simit.track === i,
+        ),
+      );
+    });
     for (const [k, title] of [
       ['music', 'Müzik'],
       ['fx', 'Efektler'],
@@ -143,7 +171,7 @@ Simit.liman = ({ $, depo, panel, primary, leave, connect, url, name, sesAc }) =>
     el(
       root,
       'p',
-      'Otomatik seçim rotaya ve mücadeleye göre değişir. Ana ses kapalıysa önizleme de sessizdir.',
+      'Parça seçimi oyuna kaydedilir. Önceki ve Sonraki yalnızca dinlediğin parçayı değiştirir. Ana ses kapalıysa oynatıcı da sessizdir.',
     );
   }
   function entry(label, op, key = 'code') {

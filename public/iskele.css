@@ -879,3 +879,7 @@
   @keyframes hazir { from {scale:.8} 65% {scale:1.12} }
   @keyframes simitDon { to {rotate:360deg} }
 }
+#icerik .muzikCal {background:#092545;border-radius:15px;padding:8px 6px;box-shadow:0 3px #071b34}
+#icerik .muzikCal strong {display:block;color:#ffdf68;margin-bottom:6px}
+#icerik .muzikCal button {font-size:13px;min-height:36px}
+@media(min-height:640px){#icerik .muzikCal{position:sticky;top:0;z-index:2}}

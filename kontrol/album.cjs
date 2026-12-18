@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 (async () => {
-  const dir = path.resolve('cikti/Bogaz-Sessions-02');
+  const dir = path.resolve('cikti/Bogaz-Sessions-15');
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
   try {
@@ -12,16 +12,20 @@ const path = require('node:path');
     await p.addScriptTag({ path: 'public/rota.js' });
     await p.addScriptTag({ path: 'public/nota.js' });
     const names = await p.evaluate(() => Simit.tracks);
-    const temp = path.join(dir, 'render.pcm');
+    const temp = path.join(dir, 'render-' + process.pid + '.pcm');
     await p.exposeFunction('pcm', (data) => fs.appendFileSync(temp, Buffer.from(data, 'base64')));
-    for (let id = 1; id < names.length; id++) {
+    for (
+      let id = Number(process.argv[2] || 1);
+      id < names.length && id <= Number(process.argv[3] || names.length - 1);
+      id++
+    ) {
       const name = String(id).padStart(2, '0') + ' ' + names[id].replace(':', '.');
       fs.writeFileSync(temp, '');
       const duration = await p.evaluate(async (id) => {
         const [tempo, root, , bars] = Simit.score[id],
           step = 15 / tempo,
           len = bars[0].length;
-        const count = id === 1 ? 44 : 40,
+        const count = Simit.length(id),
           end = step * count * len;
         // Render short blocks with overlapping tails, then compress the complete mix once.
         const rate = 48000,
@@ -91,7 +95,7 @@ const path = require('node:path');
           for (let n = start * len; n < (start + 2) * len; n++) {
             const bar = Math.floor(n / len),
               t = n * step + 0.04 - offset / rate;
-            const part = bar < 4 ? 'intro' : bar >= count - 4 || (bar >= 20 && bar < 24) ? 'break' : 'play';
+            const part = Simit.section(id, bar);
             Simit.note(id, n, t, step, tone, hiss, bus, bar >= count - 12 && bar < count - 4, part);
           }
           if (last) {
@@ -139,7 +143,7 @@ const path = require('node:path');
         '-metadata',
         'title=' + names[id],
         '-metadata',
-        'track=' + id + '/10',
+        'track=' + id + '/15',
       ];
       execFileSync('ffmpeg', [
         '-y',
