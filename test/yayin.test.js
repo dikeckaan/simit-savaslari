@@ -24,7 +24,13 @@ test('TestFlight yalnız doğru uygulamanın dahili grubuna geçerli derlemeyi e
       relationships: { preReleaseVersion: { data: { id: 'v' } } } }],
       included: [{ id: 'v', type: 'preReleaseVersions', attributes: { version: '1.0.1', platform: 'IOS' } }] }];
   const writes = [];
-  await apple(async (url, method, body) => method ? writes.push([url, method, body]) : queue.shift(), '3', '1.0.1');
+  let attempts = 0;
+  await apple(async (url, method, body) => {
+    if (!method) return queue.shift();
+    if (++attempts === 1) throw Object.assign(Error('Bekle'), { status: 404 });
+    writes.push([url, method, body]);
+  }, '3', '1.0.1', async ms => assert.equal(ms, 30000));
+  assert.equal(attempts, 2);
   assert.equal(writes.length, 1);
   assert.match(writes[0][0], /^\/betaGroups\/[^/]+\/relationships\/builds$/);
   assert.deepEqual(writes[0].slice(1), ['POST', { data: [{ type: 'builds', id: 'b' }] }]);

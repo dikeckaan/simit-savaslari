@@ -16,7 +16,7 @@ function jwt(header, claims, key) {
 
 async function request(url, options) {
   const res = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(180000) });
-  if (!res.ok) throw Error(new URL(url).pathname + ' HTTP ' + res.status);
+  if (!res.ok) throw Object.assign(Error(new URL(url).pathname + ' HTTP ' + res.status), { status: res.status });
   return res.status === 204 ? {} : res.json();
 }
 
@@ -44,7 +44,7 @@ export async function play(call, number, bytes) {
   await call(edit + ':commit', 'POST', {});
 }
 
-export async function apple(call, number, version) {
+export async function apple(call, number, version, pause = wait) {
   const target = '/betaGroups/' + group;
   const { data } = await call(target + '?include=app');
   if (!data.attributes.isInternalGroup || data.relationships.app.data.id !== app ||
@@ -57,8 +57,16 @@ export async function apple(call, number, version) {
       response.included?.some(v => v.type === 'preReleaseVersions' && v.id === b.relationships.preReleaseVersion.data.id &&
         v.attributes.version === version && v.attributes.platform === 'IOS'));
     if (build?.attributes.processingState === 'VALID') {
-      await call(target + '/relationships/builds', 'POST', { data: [{ type: 'builds', id: build.id }] });
-      return;
+      // Apple bazen VALID durumunu grup atamasından önce gösterir.
+      for (let retry = 0; ; retry++) {
+        try {
+          await call(target + '/relationships/builds', 'POST', { data: [{ type: 'builds', id: build.id }] });
+          return;
+        } catch (error) {
+          if (error.status !== 404 || retry >= 5) throw error;
+          await pause(30000);
+        }
+      }
     }
     if (build && build.attributes.processingState !== 'PROCESSING') throw Error('Apple derlemeyi reddetti');
     await wait(45000);
