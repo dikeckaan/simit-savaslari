@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ['public/**', 'mobil/**', 'test/**', 'package.json', '.github/workflows/mobil.yml']
   workflow_dispatch:
+    inputs:
+      store_build:
+        description: "App Store incelemesine uygun iOS derlemesi oluştur (otomatik yayınlamaz)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -95,6 +100,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          STORE_BUILD: ${{ inputs.store_build || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[store-build] ')) }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: |
           umask 077
@@ -105,6 +111,9 @@ jobs:
           archive="$RUNNER_TEMP/Simit.xcarchive"
           options="$RUNNER_TEMP/ExportOptions.plist"
           cp mobil/ios/ExportOptions.plist "$options"
+          if [[ "$STORE_BUILD" == true ]]; then
+            /usr/libexec/PlistBuddy -c "Set :testFlightInternalTestingOnly false" "$options"
+          fi
           /usr/libexec/PlistBuddy -c "Set :signingStyle manual" -c "Add :teamID string AQ2Y664A4Z" -c "Add :signingCertificate string Apple Distribution" -c "Add :provisioningProfiles dict" -c "Add :provisioningProfiles:com.kaandikec.simitsavaslari string $PROFILE_UUID" "$options"
           xcodebuild -project mobil/ios/Simit.xcodeproj -scheme Simit -configuration Release -destination generic/platform=iOS -archivePath "$archive" DEVELOPMENT_TEAM=AQ2Y664A4Z CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="$(node -p 'require("./package.json").version')" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" archive
           xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
