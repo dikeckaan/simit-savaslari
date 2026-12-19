@@ -1,5 +1,5 @@
 plugins {
-    id 'com.android.application' version '9.5.2'
+    id 'com.android.application' version '9.5.3'
 }
 android {
     namespace 'com.kaandikec.simitsavaslari'
